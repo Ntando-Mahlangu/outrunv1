@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScoreBadge } from "@/components/prospects/score-badge";
+import type { CallScriptData } from "@/lib/prospects/call-script-schema";
 import { cn } from "@/lib/cn";
 
 // docs/outrun/06/07 — a rapid-fire, one-at-a-time triage view for working
@@ -144,13 +145,43 @@ export function ColdCallingMode({
   const [pendingUndo, setPendingUndo] = useState<ActionRecord | null>(null);
   const reduceMotion = useReducedMotion();
 
+  // Scripts generated during this session (keyed by company id), layered
+  // over whatever's already cached on Company.callScript — so generating
+  // one here shows up immediately without waiting on a full page refetch.
+  const [generatedScripts, setGeneratedScripts] = useState<Record<string, CallScriptData>>({});
+  const [openScriptId, setOpenScriptId] = useState<string | null>(null);
+  const [generatingScriptId, setGeneratingScriptId] = useState<string | null>(null);
+  const [scriptError, setScriptError] = useState<string | null>(null);
+
   const company = companies[index];
   const done = index >= companies.length;
 
   function goTo(nextIndex: number, dir: number) {
     setDirection(dir);
     setError(null);
+    setOpenScriptId(null);
+    setScriptError(null);
     setIndex(Math.max(0, nextIndex));
+  }
+
+  function getScript(c: Company): CallScriptData | null {
+    return generatedScripts[c.id] ?? (c.callScript as CallScriptData | null) ?? null;
+  }
+
+  async function generateScript(c: Company) {
+    setScriptError(null);
+    setGeneratingScriptId(c.id);
+    try {
+      const res = await fetch(`/api/prospects/${c.id}/call-script`, { method: "POST" });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? "Couldn't write a call script right now.");
+      setGeneratedScripts((prev) => ({ ...prev, [c.id]: body.company.callScript as CallScriptData }));
+      setOpenScriptId(c.id);
+    } catch (err) {
+      setScriptError(err instanceof Error ? err.message : "Couldn't write a call script right now.");
+    } finally {
+      setGeneratingScriptId(null);
+    }
   }
 
   async function handleOutcome(outcome: Outcome) {
@@ -362,17 +393,52 @@ export function ColdCallingMode({
                     )}
 
                     <div className="mt-6 border-t border-[var(--color-border)] pt-6">
-                      {company.phone ? (
-                        <a
-                          href={`tel:${company.phone}`}
-                          className="text-2xl font-light text-[var(--color-accent-text)] hover:underline"
-                        >
-                          {company.phone}
-                        </a>
-                      ) : (
-                        <p className="text-sm text-[var(--color-text-muted)]">
-                          No phone number on file
-                        </p>
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        {company.phone ? (
+                          <a
+                            href={`tel:${company.phone}`}
+                            className="text-2xl font-light text-[var(--color-accent-text)] hover:underline"
+                          >
+                            {company.phone}
+                          </a>
+                        ) : (
+                          <p className="text-sm text-[var(--color-text-muted)]">
+                            No phone number on file
+                          </p>
+                        )}
+
+                        {getScript(company) ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenScriptId((prev) => (prev === company.id ? null : company.id))
+                            }
+                            className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                          >
+                            {openScriptId === company.id ? "Hide script ▴" : "Script ▾"}
+                          </button>
+                        ) : company.research ? (
+                          <button
+                            type="button"
+                            onClick={() => generateScript(company)}
+                            disabled={generatingScriptId === company.id}
+                            className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] disabled:pointer-events-none disabled:opacity-50"
+                          >
+                            {generatingScriptId === company.id ? "Writing…" : "Generate script"}
+                          </button>
+                        ) : (
+                          <p className="text-xs text-[var(--color-text-muted)]">
+                            Research this prospect to unlock a call script
+                          </p>
+                        )}
+                      </div>
+
+                      {scriptError && (
+                        <p className="mt-2 text-xs text-[var(--color-error-text)]">{scriptError}</p>
+                      )}
+
+                      {openScriptId === company.id && getScript(company) && (
+                        <ColdCallScript script={getScript(company)!} />
                       )}
                     </div>
                   </Card>
@@ -440,3 +506,58 @@ export function ColdCallingMode({
     document.body,
   );
 }
+
+// A condensed rendering of the same six-section script CallScriptPanel
+// shows in full on the prospect's own page (src/lib/prospects/call-script.ts)
+// — right-sized for this rapid-fire triage view: smaller type, tighter
+// spacing, and capped height since it sits inside a fixed-layout modal
+// rather than a normal scrolling page.
+function ColdCallScript({ script }: { script: CallScriptData }) {
+  return (
+    <div className="mt-4 max-h-56 overflow-y-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3 text-left text-sm">
+      <ColdCallScriptSection title="Opening">{script.opening}</ColdCallScriptSection>
+      <ColdCallScriptSection title="Discovery Questions">
+        <ul className="list-disc space-y-0.5 pl-4">
+          {script.discoveryQuestions.map((q, i) => (
+            <li key={i}>{q}</li>
+          ))}
+        </ul>
+      </ColdCallScriptSection>
+      <ColdCallScriptSection title="Pain Exploration">{script.painExploration}</ColdCallScriptSection>
+      <ColdCallScriptSection title="Value Statement">{script.valueStatement}</ColdCallScriptSection>
+      <ColdCallScriptSection title="Objection Handling">
+        <div className="space-y-1.5">
+          {script.objectionHandling.map((o, i) => (
+            <div key={i}>
+              <p className="font-medium text-[var(--color-text-primary)]">&ldquo;{o.objection}&rdquo;</p>
+              <p className="text-[var(--color-text-secondary)]">{o.response}</p>
+            </div>
+          ))}
+        </div>
+      </ColdCallScriptSection>
+      <ColdCallScriptSection title="Closing" last>
+        {script.closing}
+      </ColdCallScriptSection>
+    </div>
+  );
+}
+
+function ColdCallScriptSection({
+  title,
+  children,
+  last = false,
+}: {
+  title: string;
+  children: React.ReactNode;
+  last?: boolean;
+}) {
+  return (
+    <div className={last ? "" : "mb-3"}>
+      <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
+        {title}
+      </p>
+      <div className="mt-0.5 text-[var(--color-text-secondary)]">{children}</div>
+    </div>
+  );
+}
+
