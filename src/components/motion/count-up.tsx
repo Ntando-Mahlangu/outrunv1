@@ -44,8 +44,19 @@ export function CountUp({
   }
 
   return (
+    // The real value, not a hardcoded 0 — this is what SSR output, no-JS
+    // crawlers, and link-preview scrapers actually see, and what stays on
+    // screen permanently if the IntersectionObserver below never fires
+    // (slow JS, a hydration hiccup). It used to render a literal "0" here
+    // and rely entirely on the imperative effect below to ever correct it
+    // — which, for pricing, meant a visitor could be shown "$0" with no
+    // way for that to ever become the real price. The spring still
+    // animates up from 0 once `inView` fires; this only fixes what's
+    // shown before/absent that.
     <motion.span ref={ref} className={className}>
-      {prefix}0{suffix}
+      {prefix}
+      {value.toLocaleString()}
+      {suffix}
     </motion.span>
   );
 }
