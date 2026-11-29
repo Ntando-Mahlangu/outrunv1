@@ -11,6 +11,7 @@ import { getRisksAndOpportunities } from "@/lib/growth-partner/risks";
 import { getOpenOpportunities } from "@/lib/opportunities/queries";
 import { getBusinessSnapshot } from "@/lib/dashboard/business-snapshot";
 import { getGoalsTasksSummary } from "@/lib/dashboard/goals-tasks-summary";
+import { getInFlightBlueprintJob, getRecentFailedBlueprintJob } from "@/lib/dashboard/blueprint-job-status";
 import { getCampaignOverview } from "@/lib/dashboard/campaign-overview";
 import { getGrowthStreaks } from "@/lib/dashboard/streaks";
 import { getUpcomingTasks, getRecentNotifications } from "@/lib/dashboard/right-sidebar-data";
@@ -23,6 +24,7 @@ import { ScoreGauge } from "@/components/growth-blueprint/score-gauge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { EvidenceToggle } from "@/components/dashboard/evidence-toggle";
 import { CampaignOverviewWidget } from "@/components/dashboard/campaign-overview-widget";
+import { BlueprintPending } from "@/components/dashboard/blueprint-pending";
 import { RightSidebar } from "@/components/dashboard/right-sidebar";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -431,11 +433,18 @@ export default async function DashboardPage() {
   // Today's Priority would otherwise occupy, and the rest of the
   // dashboard is real from the first login.
   const blueprint = await findLatestForOrg(organization.id);
+  const [inFlightJob, lastFailedJob] = blueprint
+    ? [null, null]
+    : await Promise.all([
+        getInFlightBlueprintJob(organization.id),
+        getRecentFailedBlueprintJob(organization.id),
+      ]);
 
   const mission = blueprint ? getTodaysMission(blueprint) : null;
   const allOpportunities = blueprint
     ? (blueprint.opportunities as GrowthBlueprintData["opportunities"])
     : [];
+  const opportunities = allOpportunities.slice(0, 3);
 
   // Only what the top of the page (Today's Priority, Business Health,
   // the greeting's streak line, the sidebar) needs to render is awaited
@@ -489,6 +498,15 @@ export default async function DashboardPage() {
             </p>
           )}
         </RevealItem>
+
+        {!blueprint && (
+          <RevealItem>
+            <BlueprintPending
+              hasInFlightJob={Boolean(inFlightJob)}
+              lastFailedError={lastFailedJob?.errorMessage}
+            />
+          </RevealItem>
+        )}
 
         {mission && (
           <RevealItem>
