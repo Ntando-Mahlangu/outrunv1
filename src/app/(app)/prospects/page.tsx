@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Company } from "@prisma/client";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import {
   type ProspectFilters,
 } from "@/components/prospects/filter-bar";
 import { BulkActionsBar } from "@/components/prospects/bulk-actions-bar";
+import { ColdCallingMode } from "@/components/prospects/cold-calling-mode";
+import { CallInsightsPanel } from "@/components/prospects/call-insights-panel";
 import { SplitHeading } from "@/components/motion/split-heading";
 import { Magnetic } from "@/components/motion/magnetic";
 
@@ -23,8 +26,9 @@ type Interpretation = {
   provider: "google_places" | "foursquare" | "yelp" | "openstreetmap";
 };
 
-export default function ProspectsPage() {
-  const [query, setQuery] = useState("");
+function ProspectsPageContent() {
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [companies, setCompanies] = useState<Company[] | null>(null);
   const [interpretation, setInterpretation] = useState<Interpretation | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +39,7 @@ export default function ProspectsPage() {
   );
   const [filters, setFilters] = useState<ProspectFilters>(DEFAULT_PROSPECT_FILTERS);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [isCalling, setIsCalling] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const categories = useMemo(
@@ -57,8 +62,7 @@ export default function ProspectsPage() {
     });
   }
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
+  async function runSearch(q: string) {
     setError(null);
     setIsSearching(true);
     setSelectedIds(new Set());
@@ -67,7 +71,7 @@ export default function ProspectsPage() {
       const res = await fetch("/api/prospects/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query: q }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Something went wrong.");
@@ -80,6 +84,31 @@ export default function ProspectsPage() {
       setIsSearching(false);
     }
   }
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    void runSearch(query);
+  }
+
+  // docs/outrun/10 "GROWTH OPPORTUNITY ENGINE" — a Segment Expansion
+  // opportunity's "Search This Segment" action deep-links here with
+  // ?q=<segment>, so approving it actually runs the search rather than
+  // just landing on an empty page. Only reacts to the id once per page
+  // load, so a manual re-search or filter change afterward isn't undone
+  // by the URL still carrying the old query.
+  const prefillHandled = useRef(false);
+  useEffect(() => {
+    if (prefillHandled.current) return;
+    const q = searchParams.get("q");
+    if (!q) return;
+    prefillHandled.current = true;
+    // Deliberate one-time data fetch triggered by a URL param, not a
+    // prop-into-state sync (query's own initial value already reads
+    // searchParams directly, above) — an actual network request, which
+    // "You Might Not Need an Effect" treats as a valid effect use case.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void runSearch(q);
+  }, [searchParams]);
 
   async function handleImportFile(file: File) {
     setError(null);
@@ -110,7 +139,7 @@ export default function ProspectsPage() {
   }
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <SplitHeading
@@ -250,12 +279,20 @@ export default function ProspectsPage() {
             onClearSelection={() => setSelectedIds(new Set())}
           />
 
+          {filteredCompanies && filteredCompanies.length > 0 && (
+            <div className="flex justify-end">
+              <Button type="button" variant="secondary" onClick={() => setIsCalling(true)}>
+                Start Calling
+              </Button>
+            </div>
+          )}
+
           {filteredCompanies && filteredCompanies.length === 0 ? (
             <p className="text-sm text-[var(--color-text-muted)]">
               No results match these filters.
             </p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCompanies?.map((company) => (
                 <CompanyCard
                   key={company.id}
@@ -268,6 +305,23 @@ export default function ProspectsPage() {
           )}
         </>
       )}
+
+      <CallInsightsPanel />
+
+      {isCalling && filteredCompanies && filteredCompanies.length > 0 && (
+        <ColdCallingMode companies={filteredCompanies} onClose={() => setIsCalling(false)} />
+      )}
     </div>
+  );
+}
+
+// useSearchParams requires a Suspense boundary above it in the App
+// Router — this page has no server-rendered fallback content worth
+// showing during the (effectively instant, client-only) initial render.
+export default function ProspectsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ProspectsPageContent />
+    </Suspense>
   );
 }

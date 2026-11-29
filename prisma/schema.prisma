@@ -211,6 +211,8 @@ model Organization {
   recommendationFeedback RecommendationFeedback[]
   apiKeys          ApiKey[]
   webhookEndpoints WebhookEndpoint[]
+  opportunities    Opportunity[]
+  growthPartnerQueries GrowthPartnerQuery[]
 
   @@map("organization")
 }
@@ -659,6 +661,8 @@ enum EventType {
   STRATEGIC_REVIEW_GENERATED
   GOAL_CREATED
   GOAL_ACHIEVED
+  OPPORTUNITY_DETECTED
+  OPPORTUNITY_LAUNCHED
 }
 
 enum ReviewPeriod {
@@ -777,10 +781,26 @@ model SeoContentPiece {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  targetKeyword   String
-  title           String
-  metaDescription String
-  body            String
+  targetKeyword String
+  // docs/outrun/09 "AI CONTENT GENERATOR" — one of SEO_CONTENT_TYPES
+  // (src/lib/seo/content-schema.ts). Free string validated in app code,
+  // matching Opportunity.type/WebhookDelivery.eventType's precedent, so
+  // a new content type never needs a migration.
+  contentType String @default("BLOG_POST")
+
+  // The long-form shapes (Blog Post/Landing Page/Service Page/FAQ Page)
+  // still use these three directly, unchanged from before content types
+  // existed; short-form shapes (Meta Title/Description, CTA, Feature
+  // Description) leave title/metaDescription null and use body for
+  // FEATURE_DESCRIPTION's short copy, or leave body null too and put
+  // their generated options/faqs in `content`.
+  title           String?
+  metaDescription String?
+  body            String?
+  // Type-specific payload that doesn't fit the three columns above —
+  // { faqs: [...] } for FAQ_PAGE, { options: [...] } for Meta Title/
+  // Description/CTA. Null for the long-form types.
+  content Json?
 
   createdAt DateTime @default(now())
 
@@ -975,6 +995,7 @@ enum NotificationType {
   BILLING_EVENT
   TEAM_MEMBER_JOINED
   AUTONOMOUS_SEND_PAUSED
+  OPPORTUNITY_DETECTED
 }
 
 model Notification {
@@ -1080,6 +1101,82 @@ model RecommendationFeedback {
 
   @@unique([organizationId, itemId])
   @@map("recommendation_feedback")
+}
+
+enum OpportunityStatus {
+  DETECTED
+  LAUNCHED
+  DISMISSED
+  EXPIRED
+}
+
+// docs/outrun/10 "GROWTH OPPORTUNITY ENGINE" — Detect -> Explain ->
+// Recommend -> Approve -> Execute -> Track -> Learn. One row per detected
+// condition (dedupeKey), refreshed in place each sweep rather than
+// duplicated, so a launch/dismiss decision persists across re-detection.
+// `type` is a free string, not an enum -- matches WebhookDelivery.eventType:
+// validated against a TS const union in app code
+// (src/lib/opportunities/types.ts) so a new detector never needs a
+// migration. `status` IS a real enum since that lifecycle is small/stable.
+model Opportunity {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  type      String // OpportunityType union — src/lib/opportunities/types.ts
+  dedupeKey String // unique per [organizationId, dedupeKey]
+
+  title           String
+  summary         String // what was detected, plain English
+  whyItMatters    String
+  evidence        Json // string[] — concrete facts only, never invented
+  confidence      Int // 0-100, deterministic from real thresholds/counts
+  estimatedImpact String // "Low" | "Medium" | "High"
+  estimatedValue  Int? // dollars — only set when BusinessProfile.avgCustomerValue exists
+
+  recommendedAction String
+  actionType        String // "CREATE_LEAD_LIST_AND_CALL" | "SUGGEST_SEARCH" | "REVIEW_ONLY"
+  actionPayload     Json?
+  relatedCompanyIds Json? // string[], snapshot only — never trusted at execution time
+
+  status           OpportunityStatus @default(DETECTED)
+  detectedAt       DateTime          @default(now())
+  resolvedAt       DateTime? // set once status leaves DETECTED
+  launchedByUserId String?
+  executionResult  Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, status])
+  @@map("opportunity")
+}
+
+enum GrowthPartnerQueryType {
+  DECISION
+  WHAT_IF
+}
+
+// docs/outrun/10 "DECISION ENGINE" / "WHAT-IF SIMULATOR". Both were
+// previously computed and shown once, then lost on refresh — only the
+// question text survived, via a generic Event row. `result` is the full
+// structured AI output (DecisionData or WhatIfData, by `type`), so past
+// recommendations/simulations stay reviewable instead of needing to be
+// re-asked.
+model GrowthPartnerQuery {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  type     GrowthPartnerQueryType
+  question String
+  result   Json
+
+  createdAt DateTime @default(now())
+
+  @@index([organizationId, type, createdAt])
+  @@map("growth_partner_query")
 }
 
 // docs/outrun/10 "GOAL MANAGEMENT" — "Users define goals... Every

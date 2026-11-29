@@ -23,8 +23,24 @@ export default async function BlueprintHistoryVersionPage({
   });
   if (!blueprint) notFound();
 
+  // Relative to the version being viewed, not the org's latest — a
+  // historical version's trend should compare against what came right
+  // before it, not against a version generated much later.
+  const [previousBlueprint, roadmapTasks] = await Promise.all([
+    prisma.growthBlueprint.findFirst({
+      where: { organizationId: organization.id, version: { lt: blueprint.version } },
+      orderBy: { version: "desc" },
+      select: { growthScore: true },
+    }),
+    prisma.task.findMany({
+      where: { organizationId: organization.id, sourceBlueprintVersion: blueprint.version },
+      select: { id: true, title: true },
+    }),
+  ]);
+  const roadmapTaskLinks = Object.fromEntries(roadmapTasks.map((t) => [t.title, t.id]));
+
   return (
-    <main className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-16">
+    <div className="py-16">
       <div className="mx-auto max-w-4xl space-y-4">
         <Link
           href="/blueprint/history"
@@ -40,9 +56,12 @@ export default async function BlueprintHistoryVersionPage({
         </a>
         <BlueprintView
           organizationName={organization.name}
+          roadmapTaskLinks={roadmapTaskLinks}
           blueprint={{
             version: blueprint.version,
             growthScore: blueprint.growthScore,
+            createdAt: blueprint.createdAt,
+            previousGrowthScore: previousBlueprint?.growthScore,
             executiveSummary: blueprint.executiveSummary,
             confidenceNotes: blueprint.confidenceNotes,
             businessSnapshot: blueprint.businessSnapshot as BusinessSnapshot,
@@ -59,6 +78,6 @@ export default async function BlueprintHistoryVersionPage({
           }}
         />
       </div>
-    </main>
+    </div>
   );
 }

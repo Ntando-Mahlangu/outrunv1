@@ -7,8 +7,10 @@ import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { BlueprintView } from "@/components/growth-blueprint/blueprint-view";
 import { BlueprintActions } from "@/components/growth-blueprint/blueprint-actions";
+import { BlueprintPending } from "@/components/dashboard/blueprint-pending";
 import { SecondWowSection } from "@/components/growth-blueprint/second-wow-section";
 import { isFeatureEnabled, FEATURE_FLAGS } from "@/lib/billing/feature-flags";
+import { getInFlightBlueprintJob, getRecentFailedBlueprintJob } from "@/lib/dashboard/blueprint-job-status";
 import * as companyRepository from "@/lib/repositories/company-repository";
 import type { BusinessSnapshot, GrowthBlueprintData, WebsiteAnalysis } from "@/lib/growth-blueprint/schema";
 
@@ -33,11 +35,40 @@ export default async function BlueprintPage({
     prisma.growthBlueprint.count({ where: { organizationId: organization.id } }),
   ]);
 
-  // Dashboard's own empty state (src/app/(app)/dashboard/page.tsx) handles
-  // "no Blueprint yet" gracefully — kicking off generation or showing
-  // progress — without ever dead-ending the user, so it's the fallback
-  // here too rather than a dedicated generating page.
-  if (!blueprint) redirect("/dashboard");
+  const [previousBlueprint, roadmapTasks] = await Promise.all([
+    blueprint
+      ? prisma.growthBlueprint.findFirst({
+          where: { organizationId: organization.id, version: { lt: blueprint.version } },
+          orderBy: { version: "desc" },
+          select: { growthScore: true },
+        })
+      : null,
+    blueprint
+      ? prisma.task.findMany({
+          where: { organizationId: organization.id, sourceBlueprintVersion: blueprint.version },
+          select: { id: true, title: true },
+        })
+      : [],
+  ]);
+  const roadmapTaskLinks = Object.fromEntries(roadmapTasks.map((t) => [t.title, t.id]));
+
+  // Shows its own generate/pending state directly, rather than bouncing to
+  // Dashboard — landing here from the sidebar with no Blueprint yet used to
+  // silently redirect away, which read as "this link is broken."
+  if (!blueprint) {
+    const [inFlightJob, lastFailedJob] = await Promise.all([
+      getInFlightBlueprintJob(organization.id),
+      getRecentFailedBlueprintJob(organization.id),
+    ]);
+    return (
+      <div className="mx-auto max-w-md py-16">
+        <BlueprintPending
+          hasInFlightJob={Boolean(inFlightJob)}
+          lastFailedError={lastFailedJob?.errorMessage}
+        />
+      </div>
+    );
+  }
 
   // docs/outrun/03 "SECOND WOW MOMENT" — only ever shown next to the very
   // first Blueprint (src/lib/jobs/queue.ts only chains
@@ -74,7 +105,7 @@ export default async function BlueprintPage({
   }
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-16 print:bg-white print:px-0 print:py-0">
+    <div className="py-16 print:bg-white print:py-0">
       <div className="mx-auto max-w-4xl space-y-8">
         {blueprintLimitReached === "1" && (
           <div className="rounded-[var(--radius-md)] border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10 p-4 text-sm text-[var(--color-text-secondary)] print:hidden">
@@ -102,9 +133,12 @@ export default async function BlueprintPage({
 
         <BlueprintView
           organizationName={organization.name}
+          roadmapTaskLinks={roadmapTaskLinks}
           blueprint={{
             version: blueprint.version,
             growthScore: blueprint.growthScore,
+            createdAt: blueprint.createdAt,
+            previousGrowthScore: previousBlueprint?.growthScore,
             executiveSummary: blueprint.executiveSummary,
             confidenceNotes: blueprint.confidenceNotes,
             businessSnapshot: blueprint.businessSnapshot as BusinessSnapshot,
@@ -138,6 +172,6 @@ export default async function BlueprintPage({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

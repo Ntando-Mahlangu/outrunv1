@@ -2,11 +2,11 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization } from "@/lib/org";
-import { getBlueprintHistory } from "@/lib/growth-blueprint/history";
+import { getSeoHistory } from "@/lib/seo/history";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export default async function BlueprintHistoryPage() {
+export default async function SeoHistoryPage() {
   const session = await getCurrentSession();
   if (!session) redirect("/sign-in");
 
@@ -14,34 +14,33 @@ export default async function BlueprintHistoryPage() {
   if (!organization) redirect("/sign-in");
   if (!organization.businessProfile) redirect("/onboarding");
 
-  const history = await getBlueprintHistory(organization.id);
-  if (history.length === 0) redirect("/blueprint");
+  const history = await getSeoHistory(organization.id);
+  if (history.length === 0) redirect("/seo");
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-16">
+    <div className="py-16">
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
-          <Link href="/blueprint" className="text-sm text-[var(--color-accent-text)] hover:underline">
-            ← Back to Growth Blueprint
+          <Link href="/seo" className="text-sm text-[var(--color-accent-text)] hover:underline">
+            ← Back to SEO
           </Link>
           <h1 className="mt-3 text-2xl font-light tracking-tight text-[var(--color-text-primary)]">
-            Version History
+            SEO Timeline
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            {organization.name} — every Growth Blueprint version, what changed, and what happened
-            in between.
+            {organization.name} — every SEO analysis, what changed, and what happened in between.
           </p>
         </div>
 
         {history.map((entry) => {
           const delta =
-            entry.previousGrowthScore != null ? entry.growthScore - entry.previousGrowthScore : null;
+            entry.previousHealthScore != null ? entry.healthScore - entry.previousHealthScore : null;
           return (
-            <Card key={entry.version}>
+            <Card key={entry.version} interactive>
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-lg font-medium text-[var(--color-text-primary)]">
-                    Version {entry.version}
+                    Analysis {entry.version}
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">
                     {new Date(entry.createdAt).toLocaleDateString()}
@@ -49,7 +48,7 @@ export default async function BlueprintHistoryPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-2xl font-light text-[var(--color-text-primary)]">
-                    {entry.growthScore}
+                    {entry.healthScore}
                     {delta != null && (
                       <span
                         className={
@@ -58,13 +57,15 @@ export default async function BlueprintHistoryPage() {
                             : "ml-2 text-sm text-[var(--color-warning)]"
                         }
                       >
-                        {entry.previousGrowthScore} → {entry.growthScore} ({delta >= 0 ? "+" : ""}
+                        {entry.previousHealthScore} → {entry.healthScore} ({delta >= 0 ? "+" : ""}
                         {delta})
                       </span>
                     )}
                   </p>
                 </div>
               </div>
+
+              <p className="mt-3 text-sm text-[var(--color-text-secondary)]">{entry.executiveSummary}</p>
 
               {entry.categoryDeltas.length > 0 && (
                 <div className="mt-4 space-y-1">
@@ -80,10 +81,25 @@ export default async function BlueprintHistoryPage() {
                 </div>
               )}
 
+              {entry.quickWins.length > 0 && (
+                <div className="mt-4 space-y-1">
+                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
+                    Quick wins at the time
+                  </p>
+                  <ul className="list-inside list-disc space-y-1">
+                    {entry.quickWins.map((w) => (
+                      <li key={w} className="text-sm text-[var(--color-text-secondary)]">
+                        {w}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {entry.eventsSince.length > 0 && (
                 <div className="mt-4 space-y-1">
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    What happened since the previous version
+                    What happened since the previous analysis
                   </p>
                   {entry.eventsSince.map((e) => (
                     <p key={e.id} className="text-sm text-[var(--color-text-secondary)]">
@@ -93,19 +109,15 @@ export default async function BlueprintHistoryPage() {
                 </div>
               )}
 
-              <div className="mt-4 flex items-center gap-3">
-                <Link
-                  href={`/blueprint/history/${entry.version}`}
-                  className="text-sm text-[var(--color-accent-text)] hover:underline"
-                >
-                  View full version
-                </Link>
-                {entry.version === history[0]?.version && <Badge tone="accent">Current</Badge>}
-              </div>
+              {entry.version === history[0]?.version && (
+                <div className="mt-4">
+                  <Badge tone="accent">Current</Badge>
+                </div>
+              )}
             </Card>
           );
         })}
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { ImpactBadge, Badge } from "@/components/ui/badge";
 import { ScoreGauge } from "@/components/growth-blueprint/score-gauge";
@@ -6,6 +7,10 @@ import type { BusinessSnapshot, GrowthBlueprintData, WebsiteAnalysis } from "@/l
 type BlueprintFields = {
   version: number;
   growthScore: number;
+  createdAt: Date;
+  /** The previous version's score, when one exists — undefined/null for
+   * the very first Blueprint, never a fabricated baseline. */
+  previousGrowthScore?: number | null;
   executiveSummary: string;
   confidenceNotes: string;
   businessSnapshot: BusinessSnapshot;
@@ -19,6 +24,13 @@ type BlueprintFields = {
   websiteAnalysis: WebsiteAnalysis | null;
   scoreCategories: GrowthBlueprintData["scoreCategories"];
 };
+
+// Every roadmap item is persisted as its own Task at generation time
+// (src/lib/tasks/generate-from-blueprint.ts) — this maps each item's
+// action text to that Task's id, so "Start Task" links straight to
+// where it can actually be worked (not just read). Omitted entirely on
+// the public share page, which has no task list to link to.
+type RoadmapTaskLinks = Record<string, string>;
 
 const HORIZONS: GrowthBlueprintData["roadmap"][number]["horizon"][] = [
   "Today",
@@ -36,9 +48,11 @@ const HORIZONS: GrowthBlueprintData["roadmap"][number]["horizon"][] = [
 export function BlueprintView({
   organizationName,
   blueprint,
+  roadmapTaskLinks,
 }: {
   organizationName: string;
   blueprint: BlueprintFields;
+  roadmapTaskLinks?: RoadmapTaskLinks;
 }) {
   const {
     businessSnapshot: snapshot,
@@ -64,8 +78,13 @@ export function BlueprintView({
         </p>
       </div>
 
-      <Card className="animate-fade-in flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-        <ScoreGauge score={blueprint.growthScore} label="Growth Score" />
+      <Card interactive className="animate-fade-in flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+        <ScoreGauge
+          score={blueprint.growthScore}
+          label="Growth Score"
+          previousScore={blueprint.previousGrowthScore}
+          updatedAt={blueprint.createdAt}
+        />
         <div className="flex-1 space-y-2">
           <h2 className="text-lg font-medium text-[var(--color-text-primary)]">
             Business Summary
@@ -76,7 +95,7 @@ export function BlueprintView({
         </div>
       </Card>
 
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Business Snapshot
         </h2>
@@ -131,7 +150,7 @@ export function BlueprintView({
       </Card>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <Card className="animate-fade-in">
+        <Card interactive className="animate-fade-in">
           <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
             Strengths
           </h2>
@@ -145,7 +164,7 @@ export function BlueprintView({
           </ul>
         </Card>
 
-        <Card className="animate-fade-in">
+        <Card interactive className="animate-fade-in">
           <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
             Weaknesses
           </h2>
@@ -166,7 +185,7 @@ export function BlueprintView({
         </Card>
       </div>
 
-      <Card className="animate-fade-in border-[var(--color-accent)]/40">
+      <Card interactive className="animate-fade-in border-[var(--color-accent)]/40">
         <p className="text-xs uppercase tracking-wide text-[var(--color-accent-text)]">
           Biggest Opportunity
         </p>
@@ -188,7 +207,7 @@ export function BlueprintView({
         </p>
       </Card>
 
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Highest ROI Opportunities
         </h2>
@@ -217,7 +236,7 @@ export function BlueprintView({
         </ul>
       </Card>
 
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Recommended Growth Strategy
         </h2>
@@ -239,7 +258,7 @@ export function BlueprintView({
         </div>
       </Card>
 
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Ideal Customer Profile
         </h2>
@@ -310,7 +329,7 @@ export function BlueprintView({
         </div>
       </Card>
 
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Growth Roadmap
         </h2>
@@ -323,24 +342,35 @@ export function BlueprintView({
               <ul className="space-y-3">
                 {roadmap
                   .filter((item) => item.horizon === horizon)
-                  .map((item) => (
-                    <li
-                      key={item.action}
-                      className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
-                    >
-                      <p className="text-sm font-medium text-[var(--color-text-primary)]">
-                        {item.action}
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.reason}</p>
-                    </li>
-                  ))}
+                  .map((item) => {
+                    const taskId = roadmapTaskLinks?.[item.action];
+                    return (
+                      <li
+                        key={item.action}
+                        className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
+                      >
+                        <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                          {item.action}
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--color-text-muted)]">{item.reason}</p>
+                        {taskId && (
+                          <Link
+                            href={`/tasks?taskId=${taskId}`}
+                            className="mt-2 inline-block text-xs font-medium text-[var(--color-accent-text)] hover:underline print:hidden"
+                          >
+                            Start Task →
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           ))}
         </div>
       </Card>
 
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Score Breakdown
         </h2>
@@ -360,7 +390,7 @@ export function BlueprintView({
       </Card>
 
       {websiteAnalysis && (
-        <Card className="animate-fade-in">
+        <Card interactive className="animate-fade-in">
           <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
             Website Analysis
           </h2>
@@ -422,7 +452,7 @@ export function BlueprintView({
         </Card>
       )}
 
-      <Card className="animate-fade-in bg-[var(--color-bg-secondary)]">
+      <Card interactive className="animate-fade-in bg-[var(--color-bg-secondary)]">
         <p className="text-sm text-[var(--color-text-muted)]">
           <span className="font-medium text-[var(--color-text-secondary)]">
             AI confidence notes:{" "}

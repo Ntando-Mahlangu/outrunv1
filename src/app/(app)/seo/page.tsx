@@ -20,7 +20,7 @@ export default async function SeoPage() {
 
   if (!isFeatureEnabled(organization.planTier, FEATURE_FLAGS.SEO_ENGINE, organization.id)) {
     return (
-      <Card className="animate-fade-in">
+      <Card interactive className="animate-fade-in">
         <h1 className="text-xl font-medium text-[var(--color-text-primary)]">
           SEO Engine is a Starter feature
         </h1>
@@ -35,7 +35,7 @@ export default async function SeoPage() {
     );
   }
 
-  const [analysis, contentPieces] = await Promise.all([
+  const [analysis, contentPieces, analysisCount] = await Promise.all([
     prisma.seoAnalysis.findFirst({
       where: { organizationId: organization.id },
       orderBy: { version: "desc" },
@@ -44,6 +44,7 @@ export default async function SeoPage() {
       where: { organizationId: organization.id },
       orderBy: { createdAt: "desc" },
     }),
+    prisma.seoAnalysis.count({ where: { organizationId: organization.id } }),
   ]);
 
   return (
@@ -64,6 +65,7 @@ export default async function SeoPage() {
           : null
       }
       contentPieces={contentPieces}
+      hasHistory={analysisCount > 1}
     />
   );
 }

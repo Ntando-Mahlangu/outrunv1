@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { SeoContentPiece } from "@prisma/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,56 @@ import { pollJob } from "@/lib/jobs/poll-job";
 import { SplitHeading } from "@/components/motion/split-heading";
 import { Magnetic } from "@/components/motion/magnetic";
 import type { SEOAnalysisData, LocalSeoPersisted } from "@/lib/seo/schema";
+import { CONTENT_TYPE_LABEL, type SEOContentType } from "@/lib/seo/content-schema";
+
+function renderGeneratedContent(piece: SeoContentPiece) {
+  const contentType = piece.contentType as SEOContentType;
+
+  if (contentType === "FAQ_PAGE") {
+    const faqs = (piece.content as { faqs?: { question: string; answer: string }[] } | null)?.faqs ?? [];
+    return (
+      <>
+        {piece.metaDescription && (
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{piece.metaDescription}</p>
+        )}
+        <dl className="mt-3 space-y-3">
+          {faqs.map((faq) => (
+            <div key={faq.question}>
+              <dt className="text-sm font-medium text-[var(--color-text-primary)]">{faq.question}</dt>
+              <dd className="mt-1 text-sm text-[var(--color-text-secondary)]">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    );
+  }
+
+  if (contentType === "META_TITLE" || contentType === "META_DESCRIPTION" || contentType === "CALL_TO_ACTION") {
+    const options = (piece.content as { options?: string[] } | null)?.options ?? [];
+    return (
+      <ul className="mt-3 space-y-1.5">
+        {options.map((option) => (
+          <li
+            key={option}
+            className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-secondary)]"
+          >
+            {option}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  // BLOG_POST / LANDING_PAGE / SERVICE_PAGE / FEATURE_DESCRIPTION
+  return (
+    <>
+      {piece.metaDescription && (
+        <p className="mt-1 text-xs text-[var(--color-text-muted)]">{piece.metaDescription}</p>
+      )}
+      <p className="mt-3 whitespace-pre-wrap text-sm text-[var(--color-text-secondary)]">{piece.body}</p>
+    </>
+  );
+}
 
 type Analysis = {
   healthScore: number;
@@ -29,10 +80,12 @@ export function SeoPageClient({
   website: initialWebsite,
   analysis: initialAnalysis,
   contentPieces: initialContentPieces,
+  hasHistory,
 }: {
   website: string | null;
   analysis: Analysis | null;
   contentPieces: SeoContentPiece[];
+  hasHistory: boolean;
 }) {
   const [website, setWebsite] = useState(initialWebsite);
   const [websiteInput, setWebsiteInput] = useState("");
@@ -96,6 +149,7 @@ export function SeoPageClient({
           headline: idea.headline,
           targetKeyword: idea.targetKeyword,
           businessGoal: idea.businessGoal,
+          contentType: idea.contentType,
         }),
       });
       const body = await res.json();
@@ -110,16 +164,23 @@ export function SeoPageClient({
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div>
-        <SplitHeading
-          as="h1"
-          text="SEO"
-          className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
-        />
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Understand your website&apos;s search visibility and generate content
-          to improve it.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <SplitHeading
+            as="h1"
+            text="SEO"
+            className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
+          />
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+            Understand your website&apos;s search visibility and generate content
+            to improve it.
+          </p>
+        </div>
+        {hasHistory && (
+          <Link href="/seo/history" className="mt-1 text-sm text-[var(--color-accent-text)] hover:underline">
+            Timeline →
+          </Link>
+        )}
       </div>
 
       <FormError message={error} />
@@ -144,7 +205,7 @@ export function SeoPageClient({
       )}
 
       {website && !analysis && (
-        <Card className="text-center">
+        <Card interactive className="text-center">
           <p className="text-sm text-[var(--color-text-secondary)]">
             Outrun will crawl {website} and generate a full SEO health report.
           </p>
@@ -158,7 +219,7 @@ export function SeoPageClient({
 
       {analysis && (
         <>
-          <Card className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+          <Card interactive className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
             <ScoreGauge score={analysis.healthScore} label="SEO Health Score" />
             <div className="flex-1 space-y-2">
               <div className="flex items-center justify-between">
@@ -175,7 +236,7 @@ export function SeoPageClient({
             </div>
           </Card>
 
-          <Card>
+          <Card interactive>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Quick Wins
             </h2>
@@ -186,7 +247,7 @@ export function SeoPageClient({
             </ul>
           </Card>
 
-          <Card>
+          <Card interactive>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Score Breakdown
             </h2>
@@ -207,7 +268,7 @@ export function SeoPageClient({
           </Card>
 
           {analysis.localSeo && (
-            <Card>
+            <Card interactive>
               <h2 className="mb-1 text-lg font-medium text-[var(--color-text-primary)]">
                 Local SEO
               </h2>
@@ -276,7 +337,7 @@ export function SeoPageClient({
             </Card>
           )}
 
-          <Card>
+          <Card interactive>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Keyword Suggestions
             </h2>
@@ -295,7 +356,7 @@ export function SeoPageClient({
             </div>
           </Card>
 
-          <Card>
+          <Card interactive>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Content Ideas
             </h2>
@@ -314,6 +375,7 @@ export function SeoPageClient({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
+                    <Badge tone="accent">{CONTENT_TYPE_LABEL[idea.contentType]}</Badge>
                     <ImpactBadge level={idea.estimatedDifficulty} label={idea.estimatedDifficulty} />
                     <Button
                       size="sm"
@@ -332,7 +394,7 @@ export function SeoPageClient({
       )}
 
       {contentPieces.length > 0 && (
-        <Card>
+        <Card interactive>
           <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
             Generated Content
           </h2>
@@ -342,15 +404,13 @@ export function SeoPageClient({
                 key={piece.id}
                 className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
               >
-                <p className="text-sm font-medium text-[var(--color-text-primary)]">
-                  {piece.title}
-                </p>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                  {piece.metaDescription}
-                </p>
-                <p className="mt-3 whitespace-pre-wrap text-sm text-[var(--color-text-secondary)]">
-                  {piece.body}
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                    {piece.title ?? `Target keyword: ${piece.targetKeyword}`}
+                  </p>
+                  <Badge tone="accent">{CONTENT_TYPE_LABEL[piece.contentType as SEOContentType]}</Badge>
+                </div>
+                {renderGeneratedContent(piece)}
               </div>
             ))}
           </div>

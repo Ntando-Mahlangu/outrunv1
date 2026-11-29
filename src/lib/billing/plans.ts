@@ -30,7 +30,7 @@ export const PLANS: Record<
   },
   STARTER: {
     name: "Starter",
-    priceLabel: "$49/month",
+    priceLabel: "$60/month",
     features: [
       "Unlimited Growth Blueprints",
       "250 company searches",
@@ -43,7 +43,7 @@ export const PLANS: Record<
   },
   GROWTH: {
     name: "Growth",
-    priceLabel: "$149/month",
+    priceLabel: "$170/month",
     features: [
       "Everything in Starter",
       "More usage across searches, reports, and outreach",

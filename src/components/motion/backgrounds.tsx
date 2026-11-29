@@ -32,14 +32,17 @@ export function LiquidMesh({ className = "" }: { className?: string }) {
       {blobs.map((b, i) => (
         <motion.div
           key={i}
-          className="absolute opacity-25 blur-3xl"
+          // liquid-mesh-blob (globals.css) picks the blend mode per theme:
+          // "multiply" (tint/darken) under light, "screen" (glow) under
+          // dark — "screen" only ever lightens, so it reads as invisible
+          // against a light canvas.
+          className="liquid-mesh-blob absolute opacity-30 blur-3xl"
           style={{
             width: `${b.size}rem`,
             height: `${b.size}rem`,
             top: b.top,
             left: b.left,
             background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`,
-            mixBlendMode: "screen",
           }}
           animate={
             reduceMotion
