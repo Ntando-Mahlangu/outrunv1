@@ -4,7 +4,7 @@ import type { PlanTier } from "@prisma/client";
 // (set once the matching product exists in Paddle's Catalog); the billing
 // page (src/app/(app)/billing/page.tsx) renders a real CheckoutButton for
 // ANY tier whose paddlePriceId resolves, not just one hardcoded tier — so
-// wiring up Growth/Unlimited in production is only ever an env-var change,
+// wiring up Growth/Pro in production is only ever an env-var change,
 // never a code change. A tier left unconfigured still renders an honest
 // "not sold yet" card instead of a broken buy button.
 export const PLANS: Record<
@@ -57,7 +57,7 @@ export const PLANS: Record<
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID ?? null,
   },
   UNLIMITED: {
-    name: "Unlimited",
+    name: "Pro",
     priceLabel: "$499/month",
     features: [
       "Unlimited Growth Blueprints",
@@ -70,7 +70,7 @@ export const PLANS: Record<
       "API access",
       "Dedicated onboarding",
     ],
-    paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_UNLIMITED_PRICE_ID ?? null,
+    paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID ?? null,
   },
 };
 

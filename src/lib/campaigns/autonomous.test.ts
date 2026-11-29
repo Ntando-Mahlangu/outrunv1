@@ -93,7 +93,7 @@ describe("setAutonomousSending (integration)", () => {
     const { organizationId, campaignId } = await seedCampaign("GROWTH");
     await expect(
       setAutonomousSending(organizationId, "OWNER", "GROWTH", campaignId, true, 10),
-    ).rejects.toThrow(/Unlimited plan/);
+    ).rejects.toThrow(/Pro plan/);
   });
 
   it("allows disabling autonomous sending regardless of plan tier", async () => {

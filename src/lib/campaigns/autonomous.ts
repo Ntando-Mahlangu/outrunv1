@@ -58,7 +58,7 @@ export async function setAutonomousSending(
     throw new UserFacingError("That campaign could not be found.");
   }
   if (enabled && !isFeatureEnabled(planTier, FEATURE_FLAGS.AUTONOMOUS_SENDING, organizationId)) {
-    throw new UserFacingError("Autonomous sending is an Unlimited plan feature — upgrade to turn it on.");
+    throw new UserFacingError("Autonomous sending is a Pro plan feature — upgrade to turn it on.");
   }
   if (enabled && !isEmailSendingConfigured()) {
     throw new UserFacingError(

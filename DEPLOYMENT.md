@@ -54,7 +54,7 @@ inline there. Summary of what's required vs. optional:
 | `NEXT_PUBLIC_PADDLE_ENVIRONMENT` | Yes | `sandbox` while testing, `production` when live |
 | `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Yes | Paddle → Developer Tools → Authentication → Client-side tokens |
 | `NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID` | Yes | The Price ID for the Starter product you create in Paddle's Catalog |
-| `NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID` / `NEXT_PUBLIC_PADDLE_UNLIMITED_PRICE_ID` | Optional | Same as above for the Growth/Unlimited products. Each is independent — set one, both, or neither; an unset tier just shows "not sold yet" instead of a buy button (see §9m) |
+| `NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID` / `NEXT_PUBLIC_PADDLE_PRO_PRICE_ID` | Optional | Same as above for the Growth/Pro products. Each is independent — set one, both, or neither; an unset tier just shows "not sold yet" instead of a buy button (see §9m) |
 
 ## 4. Paddle webhook
 
@@ -617,10 +617,10 @@ page only ever rendered a `CheckoutButton` for one hardcoded tier
 (`HIGHLIGHTED_TIER`). Fixed structurally, not just with new env vars:
 
 - `plans.ts` reads each paid tier's price ID from its own env var
-  (`NEXT_PUBLIC_PADDLE_{STARTER,GROWTH,UNLIMITED}_PRICE_ID`); the Billing
+  (`NEXT_PUBLIC_PADDLE_{STARTER,GROWTH,PRO}_PRICE_ID`); the Billing
   page (`src/app/(app)/billing/page.tsx`) now renders a real
   `CheckoutButton` for **any** tier whose price ID resolves, so wiring up
-  Growth/Unlimited in production is only ever an env-var change.
+  Growth/Pro in production is only ever an env-var change.
 - The webhook handler (`src/lib/billing/webhook-handler.ts`) previously
   hardcoded every active subscription to `"STARTER"` regardless of what was
   actually purchased — a real bug that would have silently mis-tiered any
