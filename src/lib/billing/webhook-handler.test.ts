@@ -16,7 +16,7 @@ describe("handlePaymentEvent (integration)", () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID", "pri_starter");
     vi.stubEnv("NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID", "pri_growth");
-    vi.stubEnv("NEXT_PUBLIC_PADDLE_UNLIMITED_PRICE_ID", "pri_unlimited");
+    vi.stubEnv("NEXT_PUBLIC_PADDLE_PRO_PRICE_ID", "pri_unlimited");
 
     const org = await prisma.organization.create({
       data: { name: "Webhook Handler Test Org", planTier: "FREE" },

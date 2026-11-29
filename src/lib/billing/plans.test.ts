@@ -15,7 +15,7 @@ describe("planTierForPriceId", () => {
   it("resolves a configured tier's price ID back to that tier", async () => {
     vi.stubEnv("NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID", "pri_starter_123");
     vi.stubEnv("NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID", "pri_growth_456");
-    vi.stubEnv("NEXT_PUBLIC_PADDLE_UNLIMITED_PRICE_ID", "pri_unlimited_789");
+    vi.stubEnv("NEXT_PUBLIC_PADDLE_PRO_PRICE_ID", "pri_unlimited_789");
     const { planTierForPriceId } = await import("./plans");
 
     expect(planTierForPriceId("pri_starter_123")).toBe("STARTER");
