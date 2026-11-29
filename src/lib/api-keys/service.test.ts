@@ -46,7 +46,7 @@ describe("api-keys service (integration)", () => {
 
   it("rejects creation for a Free-tier org even for the owner", async () => {
     await expect(createApiKey(freeOrgId, "FREE", "user-1", "OWNER", "x")).rejects.toThrow(
-      "API access is available on the Growth plan and above.",
+      "API access is available on the Advanced plan and above.",
     );
   });
 

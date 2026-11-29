@@ -22,7 +22,7 @@ export async function createApiKey(
   // even though the UI already hides this behind the same flag, since a
   // downgraded org could otherwise keep minting keys via a direct request.
   if (!isFeatureEnabled(planTier, FEATURE_FLAGS.API_ACCESS, organizationId)) {
-    throw new UserFacingError("API access is available on the Growth plan and above.");
+    throw new UserFacingError("API access is available on the Advanced plan and above.");
   }
 
   const activeCount = await prisma.apiKey.count({ where: { organizationId, revokedAt: null } });
