@@ -78,9 +78,10 @@ export function PricingSection() {
         </RevealGroup>
         <Reveal delay={0.2}>
           <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
-            Every plan starts free. Upgrade from inside your dashboard whenever
-            you&apos;re ready — Outrun will always tell you exactly how many more
-            qualified prospects are waiting once you hit a limit.
+            Start on the Free plan, no card required. Upgrade from inside your
+            dashboard whenever you&apos;re ready — Outrun will always tell you
+            exactly how many more qualified prospects are waiting once you hit
+            a limit.
           </p>
         </Reveal>
       </div>
