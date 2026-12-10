@@ -21,13 +21,17 @@ const PROTECTED_PREFIXES = [
 // calls out to — every other integration (Google/Microsoft sign-in) is a
 // full-page redirect, not something rendered inside this origin, so it
 // needs no CSP allowance here.
-// docs/outrun/15 — analytics is opt-in via NEXT_PUBLIC_GA_MEASUREMENT_ID, so
-// the CSP only widens for these Google domains when it's actually configured
-// (see src/components/analytics/analytics-scripts.tsx). 'strict-dynamic'
-// already covers script loading for browsers that support it; the explicit
+// docs/outrun/15 — analytics is opt-in via NEXT_PUBLIC_GA_MEASUREMENT_ID
+// and/or NEXT_PUBLIC_GOOGLE_ADS_ID (either alone is enough — e.g. Ads-only
+// conversion tracking with no GA4 property), so the CSP only widens for
+// these Google domains when at least one is actually configured (see
+// src/components/analytics/analytics-scripts.tsx). 'strict-dynamic' already
+// covers script loading for browsers that support it; the explicit
 // googletagmanager.com host is Google's documented fallback for the ones
 // that don't (older Safari).
-const ANALYTICS_ENABLED = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+const ANALYTICS_ENABLED = Boolean(
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID,
+);
 
 function buildCsp(nonce: string): string {
   // React's dev mode reconstructs component stacks via eval() for better
