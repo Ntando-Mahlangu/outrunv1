@@ -24,6 +24,7 @@
     "@paddle/paddle-node-sdk": "^3.8.0",
     "@prisma/client": "6.19.3",
     "@react-pdf/renderer": "^4.5.1",
+    "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.6.23",
     "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
