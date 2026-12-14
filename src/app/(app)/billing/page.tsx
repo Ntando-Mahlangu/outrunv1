@@ -7,11 +7,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { PLANS, planLabel, isPaidPlan } from "@/lib/billing/plans";
+import { planLabel, isPaidPlan } from "@/lib/billing/plans";
 import { getUsageSummary } from "@/lib/billing/usage";
 import { getSeatUsage } from "@/lib/teams/invite";
 import { getRefundRequestsForOrg } from "@/lib/billing/refunds";
-import { CheckoutButton } from "@/components/billing/checkout-button";
 import { ManageBillingButton } from "@/components/billing/manage-billing-button";
 import { RefundRequestPanel } from "@/components/billing/refund-request-panel";
 import { SplitHeading } from "@/components/motion/split-heading";
@@ -34,7 +33,6 @@ export default async function BillingPage() {
   const membership = await getMembershipFor(session.user.id, organization.id);
 
   const isSubscribed = isPaidPlan(organization.planTier);
-  const clientTokenConfigured = Boolean(process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN);
   const usage = await getUsageSummary(organization.id, organization.planTier);
   const seats = await getSeatUsage(organization.id, organization.planTier);
   const refundRequests = isSubscribed ? await getRefundRequestsForOrg(organization.id) : [];
@@ -69,7 +67,7 @@ export default async function BillingPage() {
               </Badge>
             )}
             {organization.planTier !== "UNLIMITED" && (
-              <Link href="#plans" className={buttonVariants({ size: "sm" })}>
+              <Link href="/billing/plans" className={buttonVariants({ size: "sm" })}>
                 Upgrade Plan
               </Link>
             )}
@@ -123,53 +121,6 @@ export default async function BillingPage() {
           ))}
         </div>
       </Card>
-
-      <div id="plans" className="grid scroll-mt-24 gap-6 sm:grid-cols-2">
-        {(Object.keys(PLANS) as (keyof typeof PLANS)[]).map((tier) => {
-          const plan = PLANS[tier];
-          const isCurrent = organization.planTier === tier;
-
-          return (
-            <Card
-              key={tier}
-              interactive
-              className={isCurrent ? "border-[var(--color-accent)]/40" : ""}
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-medium text-[var(--color-text-primary)]">
-                  {plan.name}
-                </h2>
-                <span className="text-lg font-light text-[var(--color-text-primary)]">
-                  {plan.priceLabel}
-                </span>
-              </div>
-              <ul className="mt-4 space-y-2 text-sm text-[var(--color-text-secondary)]">
-                {plan.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-
-              <div className="mt-6">
-                {isCurrent ? (
-                  <Badge tone="accent">Current plan</Badge>
-                ) : plan.paddlePriceId && clientTokenConfigured ? (
-                  <CheckoutButton
-                    priceId={plan.paddlePriceId}
-                    organizationId={organization.id}
-                    planName={plan.name}
-                  />
-                ) : tier !== "FREE" ? (
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    {plan.paddlePriceId
-                      ? "Upgrades open here once billing is configured."
-                      : "Not sold yet — coming soon."}
-                  </p>
-                ) : null}
-              </div>
-            </Card>
-          );
-        })}
-      </div>
 
       {isSubscribed && (
         <Card>

@@ -63,7 +63,7 @@ export default async function DashboardLayout({
         <div className="flex items-center gap-4">
           {organization && <GlobalSearch />}
           {organization && organization.planTier !== "UNLIMITED" && (
-            <Link href="/billing#plans" className={buttonVariants({ size: "sm" })}>
+            <Link href="/billing/plans" className={buttonVariants({ size: "sm" })}>
               Upgrade
             </Link>
           )}
