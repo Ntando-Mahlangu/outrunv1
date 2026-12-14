@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization, getUserMemberships } from "@/lib/org";
@@ -9,6 +10,7 @@ import { GlobalSearch } from "@/components/dashboard/global-search";
 import { GlobalChatWidget } from "@/components/growth-partner/global-chat-widget";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
 import { GenerativeLattice } from "@/components/motion/backgrounds";
 import { getRecentChatHistory } from "@/lib/growth-partner/chat";
 
@@ -60,6 +62,11 @@ export default async function DashboardLayout({
         <Logo />
         <div className="flex items-center gap-4">
           {organization && <GlobalSearch />}
+          {organization && organization.planTier !== "UNLIMITED" && (
+            <Link href="/billing#plans" className={buttonVariants({ size: "sm" })}>
+              Upgrade
+            </Link>
+          )}
           {organization && memberships.length > 1 && (
             <WorkspaceSwitcher
               workspaces={memberships.map((m) => m.organization)}

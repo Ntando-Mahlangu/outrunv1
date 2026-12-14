@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization, getMembershipFor } from "@/lib/org";
 import { canManageBilling } from "@/lib/teams/permissions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { PLANS, planLabel, isPaidPlan } from "@/lib/billing/plans";
 import { getUsageSummary } from "@/lib/billing/usage";
@@ -60,11 +62,18 @@ export default async function BillingPage() {
               {planLabel(organization.planTier)}
             </p>
           </div>
-          {organization.subscriptionStatus && (
-            <Badge tone={organization.subscriptionStatus === "active" ? "high" : "medium"}>
-              {organization.subscriptionStatus}
-            </Badge>
-          )}
+          <div className="flex items-center gap-3">
+            {organization.subscriptionStatus && (
+              <Badge tone={organization.subscriptionStatus === "active" ? "high" : "medium"}>
+                {organization.subscriptionStatus}
+              </Badge>
+            )}
+            {organization.planTier !== "UNLIMITED" && (
+              <Link href="#plans" className={buttonVariants({ size: "sm" })}>
+                Upgrade Plan
+              </Link>
+            )}
+          </div>
         </div>
 
         {isSubscribed && (
@@ -115,7 +124,7 @@ export default async function BillingPage() {
         </div>
       </Card>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div id="plans" className="grid scroll-mt-24 gap-6 sm:grid-cols-2">
         {(Object.keys(PLANS) as (keyof typeof PLANS)[]).map((tier) => {
           const plan = PLANS[tier];
           const isCurrent = organization.planTier === tier;
