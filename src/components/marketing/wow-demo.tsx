@@ -201,7 +201,7 @@ export function WowDemo() {
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
                     Biggest Opportunity
                   </p>
-                  <p className="text-lg text-[var(--color-text-primary)]">Cold outbound</p>
+                  <p className="text-lg text-[var(--color-text-primary)]">Direct outreach</p>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">

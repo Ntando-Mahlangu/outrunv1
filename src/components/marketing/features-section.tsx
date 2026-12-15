@@ -22,7 +22,7 @@ const FEATURES = [
   },
   {
     title: "Campaign Builder",
-    body: "Turn a list of researched prospects into a ready-to-send campaign, with follow-ups sequenced automatically.",
+    body: "Turn researched prospects into a drafted campaign — AI writes each message and sequences the follow-ups, you review and send.",
   },
   {
     title: "Weekly Growth Reviews",
