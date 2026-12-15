@@ -92,37 +92,6 @@ export function BulkActionsBar({
     }
   }
 
-  async function handleExport(format: "csv" | "pdf") {
-    setIsBusy(true);
-    setError(null);
-    setStatus(null);
-    try {
-      const res = await fetch("/api/prospects/export", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ companyIds: selectedIds, format }),
-      });
-      if (!res.ok) {
-        const body = await res.json();
-        throw new Error(body.error ?? "Export failed.");
-      }
-      const blob = await res.blob();
-      const filename =
-        /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ??
-        `prospects.${format}`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Export failed.");
-    } finally {
-      setIsBusy(false);
-    }
-  }
-
   if (selectedIds.length === 0) return null;
 
   return (
@@ -156,24 +125,6 @@ export function BulkActionsBar({
 
       <Button type="button" variant="secondary" size="sm" onClick={handleSave} disabled={isBusy}>
         Save selected
-      </Button>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        onClick={() => handleExport("csv")}
-        disabled={isBusy}
-      >
-        Export CSV
-      </Button>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        onClick={() => handleExport("pdf")}
-        disabled={isBusy}
-      >
-        Export PDF
       </Button>
 
       {onRemove && (

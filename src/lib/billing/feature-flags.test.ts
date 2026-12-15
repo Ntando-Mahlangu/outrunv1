@@ -27,11 +27,6 @@ describe("isFeatureEnabled", () => {
     expect(isFeatureEnabled("STARTER", FEATURE_FLAGS.GROWTH_BLUEPRINT_EXPORT, ORG_ID)).toBe(true);
   });
 
-  it("gates prospect exports behind Starter and above", () => {
-    expect(isFeatureEnabled("FREE", FEATURE_FLAGS.PROSPECTS_EXPORT, ORG_ID)).toBe(false);
-    expect(isFeatureEnabled("STARTER", FEATURE_FLAGS.PROSPECTS_EXPORT, ORG_ID)).toBe(true);
-  });
-
   it("gates API access behind Growth and above, not Starter", () => {
     expect(isFeatureEnabled("FREE", FEATURE_FLAGS.API_ACCESS, ORG_ID)).toBe(false);
     expect(isFeatureEnabled("STARTER", FEATURE_FLAGS.API_ACCESS, ORG_ID)).toBe(false);

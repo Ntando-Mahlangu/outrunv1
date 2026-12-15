@@ -13,8 +13,9 @@ import { isSafeHttpUrl } from "@/lib/security/safe-url";
 const MAX_ROWS = 500;
 
 // Normalized (lowercased, non-alphanumeric stripped) header aliases a
-// real export is likely to use — covers Outrun's own CSV export headers
-// (export-csv.ts) plus common variants from other tools/spreadsheets.
+// real export is likely to use — covers common variants from other
+// tools/spreadsheets (Google Maps exports, CRM exports, trade association
+// lists, etc.).
 const HEADER_ALIASES: Record<string, keyof RawCompanyResult> = {
   name: "name",
   businessname: "name",
