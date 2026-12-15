@@ -9,7 +9,6 @@ export const FEATURE_FLAGS = {
   GROWTH_BLUEPRINT_EXPORT: "growth_blueprint.export",
   TEAM_WORKSPACES: "team.workspaces",
   API_ACCESS: "api.access",
-  AUTONOMOUS_SENDING: "campaigns.autonomous_sending",
 } as const;
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[keyof typeof FEATURE_FLAGS];
@@ -41,9 +40,6 @@ const FLAG_CONFIG: Record<FeatureFlag, FlagConfig> = {
   [FEATURE_FLAGS.GROWTH_BLUEPRINT_EXPORT]: { tiers: ["STARTER", "GROWTH", "UNLIMITED"] },
   [FEATURE_FLAGS.TEAM_WORKSPACES]: { tiers: ["FREE", "STARTER", "GROWTH", "UNLIMITED"] },
   [FEATURE_FLAGS.API_ACCESS]: { tiers: ["GROWTH", "UNLIMITED"] },
-  // docs/outrun/07 pitches Autonomous Growth Mode (real unsupervised
-  // sending) as an Unlimited-plan differentiator.
-  [FEATURE_FLAGS.AUTONOMOUS_SENDING]: { tiers: ["UNLIMITED"] },
 };
 
 /**

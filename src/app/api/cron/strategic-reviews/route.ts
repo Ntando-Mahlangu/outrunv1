@@ -5,10 +5,10 @@ import { checkRateLimit, getClientIp, RATE_LIMITS } from "@/lib/rate-limit";
 import { captureError } from "@/lib/observability";
 
 /**
- * Called on a schedule by an external cron (see DEPLOYMENT.md), same
- * pattern as src/app/api/cron/autonomous-send — fails closed without
- * CRON_SECRET configured rather than being an unauthenticated endpoint
- * anyone could call to burn AI usage across every workspace.
+ * Called on a schedule by an external cron (see DEPLOYMENT.md) — fails
+ * closed without CRON_SECRET configured rather than being an
+ * unauthenticated endpoint anyone could call to burn AI usage across
+ * every workspace.
  */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;

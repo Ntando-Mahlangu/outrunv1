@@ -8,7 +8,6 @@ import { canManageCampaigns } from "@/lib/teams/permissions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CampaignSendPanel } from "@/components/campaigns/campaign-send-panel";
-import { AutonomousSendPanel } from "@/components/campaigns/autonomous-send-panel";
 import { CampaignExportPanel } from "@/components/campaigns/campaign-export-panel";
 import { SaveAsTemplateButton } from "@/components/campaigns/save-as-template-button";
 import { CampaignWarningsPanel } from "@/components/campaigns/campaign-warnings-panel";
@@ -139,17 +138,6 @@ export default async function CampaignDetailPage({
       )}
 
       <CampaignWarningsPanel messages={campaign.messages} />
-
-      {campaign.status === "READY" && (
-        <AutonomousSendPanel
-          campaignId={campaign.id}
-          enabled={campaign.autonomousSendEnabled}
-          dailyLimit={campaign.autonomousDailyLimit}
-          lastRunAt={campaign.lastAutonomousSendAt}
-          canManage={canManageCampaigns(membership.role)}
-          emailConfigured={isEmailSendingConfigured()}
-        />
-      )}
 
       <CampaignSendPanel
         campaignId={campaign.id}
