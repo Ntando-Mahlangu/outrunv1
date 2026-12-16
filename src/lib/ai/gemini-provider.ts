@@ -1,7 +1,11 @@
 import { GoogleGenAI, FunctionCallingConfigMode, type Schema } from "@google/genai";
 import type { AIProvider, GenerateObjectInput, GenerateTextInput } from "./types";
 
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+// Google retired gemini-2.5-flash for new usage — gemini-3.5-flash-lite is
+// its direct, currently-supported replacement (same error Google's own API
+// returns when the old name is requested: "no longer available to new
+// users... use models/gemini-3.5-flash-lite").
+const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 /**
  * The plain JSON-Schema objects every feature in src/lib already builds
