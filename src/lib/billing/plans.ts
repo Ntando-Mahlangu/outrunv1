@@ -1,12 +1,15 @@
 import type { PlanTier } from "@prisma/client";
 
-// docs/outrun/14 — every paid tier's Paddle price ID comes from an env var
-// (set once the matching product exists in Paddle's Catalog); the billing
-// page (src/app/(app)/billing/page.tsx) renders a real CheckoutButton for
-// ANY tier whose paddlePriceId resolves, not just one hardcoded tier — so
+// docs/outrun/14 — every paid tier's price ID comes from an env var (set
+// once the matching product exists in the active billing provider's
+// catalog — src/lib/billing/provider/index.ts picks Polar over Paddle when
+// both are configured); the plans page renders a real checkout button for
+// ANY tier whose matching ID resolves, not just one hardcoded tier — so
 // wiring up Advanced/Pro in production is only ever an env-var change,
 // never a code change. A tier left unconfigured still renders an honest
-// "not sold yet" card instead of a broken buy button.
+// "not sold yet" card instead of a broken buy button. Both provider ID
+// fields can be set at once (Paddle stays reachable as a fallback — see
+// provider/index.ts), and planTierForPriceId checks both.
 export const PLANS: Record<
   PlanTier,
   {
@@ -14,6 +17,8 @@ export const PLANS: Record<
     priceLabel: string;
     features: string[];
     paddlePriceId: string | null;
+    /** Polar has no separate "price" object — a Product carries its own recurring price, so this is a Product ID. */
+    polarProductId: string | null;
   }
 > = {
   FREE: {
@@ -27,6 +32,7 @@ export const PLANS: Record<
       "1 campaign",
     ],
     paddlePriceId: null,
+    polarProductId: null,
   },
   STARTER: {
     name: "Starter",
@@ -40,6 +46,7 @@ export const PLANS: Record<
       "Growth Blueprint exports",
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID ?? null,
+    polarProductId: process.env.POLAR_STARTER_PRODUCT_ID ?? null,
   },
   GROWTH: {
     name: "Advanced",
@@ -55,6 +62,7 @@ export const PLANS: Record<
       "Priority support",
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID ?? null,
+    polarProductId: process.env.POLAR_GROWTH_PRODUCT_ID ?? null,
   },
   UNLIMITED: {
     name: "Pro",
@@ -71,6 +79,7 @@ export const PLANS: Record<
       "Dedicated onboarding",
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID ?? null,
+    polarProductId: process.env.POLAR_PRO_PRODUCT_ID ?? null,
   },
 };
 
@@ -87,14 +96,16 @@ export function isPaidPlan(tier: PlanTier): boolean {
   return tier !== "FREE";
 }
 
-// The ONLY place that maps a Paddle price ID back to a PlanTier — used by
-// the webhook handler so a subscription's actual purchased price decides
-// the tier (never hardcoded), and stays correct automatically as soon as a
-// tier's price ID env var is set.
+// The ONLY place that maps a provider's price/product ID back to a
+// PlanTier — used by the webhook handler so a subscription's actual
+// purchased price decides the tier (never hardcoded), and stays correct
+// automatically as soon as a tier's ID env var is set. Checks both
+// provider ID fields since a webhook event only ever carries its own
+// provider's ID format — no need to know which provider sent it here.
 export function planTierForPriceId(priceId: string | null): PlanTier | null {
   if (!priceId) return null;
   const entry = (Object.entries(PLANS) as [PlanTier, (typeof PLANS)[PlanTier]][]).find(
-    ([, plan]) => plan.paddlePriceId === priceId,
+    ([, plan]) => plan.paddlePriceId === priceId || plan.polarProductId === priceId,
   );
   return entry?.[0] ?? null;
 }

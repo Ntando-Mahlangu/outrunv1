@@ -22,6 +22,7 @@
     "@google/genai": "^3.8.0",
     "@paddle/paddle-js": "^1.6.4",
     "@paddle/paddle-node-sdk": "^3.8.0",
+    "@polar-sh/sdk": "^1.0.2",
     "@prisma/client": "6.19.3",
     "@react-pdf/renderer": "^4.5.1",
     "better-auth": "^1.6.23",

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization } from "@/lib/org";
 import { PlanGrid } from "@/components/billing/plan-grid";
+import { getActiveBillingProviderName } from "@/lib/billing/provider";
 import { SplitHeading } from "@/components/motion/split-heading";
 
 export default async function BillingPlansPage() {
@@ -12,7 +13,8 @@ export default async function BillingPlansPage() {
   const organization = await getCurrentOrganization(session.user.id);
   if (!organization) redirect("/sign-in");
 
-  const clientTokenConfigured = Boolean(process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN);
+  const activeProvider = getActiveBillingProviderName();
+  const paddleClientTokenConfigured = Boolean(process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN);
 
   return (
     <div className="animate-fade-in space-y-8">
@@ -36,7 +38,8 @@ export default async function BillingPlansPage() {
       <PlanGrid
         currentTier={organization.planTier}
         organizationId={organization.id}
-        clientTokenConfigured={clientTokenConfigured}
+        activeProvider={activeProvider}
+        paddleClientTokenConfigured={paddleClientTokenConfigured}
       />
     </div>
   );

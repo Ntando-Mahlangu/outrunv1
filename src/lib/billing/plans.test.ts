@@ -42,4 +42,20 @@ describe("planTierForPriceId", () => {
 
     expect(planTierForPriceId("pri_growth_456")).toBeNull();
   });
+
+  it("resolves a configured tier's Polar product ID back to that tier", async () => {
+    vi.stubEnv("POLAR_STARTER_PRODUCT_ID", "prod_starter_abc");
+    const { planTierForPriceId } = await import("./plans");
+
+    expect(planTierForPriceId("prod_starter_abc")).toBe("STARTER");
+  });
+
+  it("resolves either provider's ID when both are configured for the same tier", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID", "pri_starter_123");
+    vi.stubEnv("POLAR_STARTER_PRODUCT_ID", "prod_starter_abc");
+    const { planTierForPriceId } = await import("./plans");
+
+    expect(planTierForPriceId("pri_starter_123")).toBe("STARTER");
+    expect(planTierForPriceId("prod_starter_abc")).toBe("STARTER");
+  });
 });

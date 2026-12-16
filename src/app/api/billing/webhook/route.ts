@@ -6,8 +6,6 @@ import { checkRateLimit, getClientIp, RATE_LIMITS } from "@/lib/rate-limit";
 import { captureError } from "@/lib/observability";
 
 export async function POST(request: NextRequest) {
-  const signature = request.headers.get("paddle-signature");
-
   if (!isBillingConfigured()) {
     return NextResponse.json({ error: "Webhook not configured." }, { status: 501 });
   }
@@ -28,7 +26,7 @@ export async function POST(request: NextRequest) {
   const rawBody = await request.text();
 
   try {
-    const event = await getPaymentProvider().verifyWebhook(rawBody, signature);
+    const event = await getPaymentProvider().verifyWebhook(rawBody, request.headers);
     if (!event) {
       return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
     }

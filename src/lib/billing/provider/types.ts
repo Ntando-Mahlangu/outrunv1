@@ -45,8 +45,15 @@ export interface PaymentProvider {
    * Verifies an incoming webhook's signature and parses it into a
    * normalized event. Returns null when the signature is invalid — the
    * caller must treat that as a rejected webhook, never process the body.
+   *
+   * Takes the full request Headers (not a single pre-extracted signature
+   * string) because providers disagree on how many headers verification
+   * needs — Paddle uses one ("paddle-signature"), Polar needs three
+   * ("webhook-id"/"webhook-timestamp"/"webhook-signature") per the
+   * Standard Webhooks spec it implements. Each implementation reads only
+   * the header(s) it actually needs.
    */
-  verifyWebhook(rawBody: string, signatureHeader: string | null): Promise<PaymentEvent | null>;
+  verifyWebhook(rawBody: string, headers: Headers): Promise<PaymentEvent | null>;
 
   /** A management URL where a customer can update their payment method, view invoices, or cancel. */
   createCustomerPortalUrl(

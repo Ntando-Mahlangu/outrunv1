@@ -26,7 +26,8 @@ export class PaddlePaymentProvider implements PaymentProvider {
     this.webhookSecret = webhookSecret;
   }
 
-  async verifyWebhook(rawBody: string, signatureHeader: string | null): Promise<PaymentEvent | null> {
+  async verifyWebhook(rawBody: string, headers: Headers): Promise<PaymentEvent | null> {
+    const signatureHeader = headers.get("paddle-signature");
     if (!signatureHeader) return null;
 
     const event = await this.client.webhooks.unmarshal(rawBody, this.webhookSecret, signatureHeader);

@@ -2,16 +2,21 @@ import type { PlanTier } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CheckoutButton } from "@/components/billing/checkout-button";
+import { PolarCheckoutButton } from "@/components/billing/polar-checkout-button";
 import { PLANS } from "@/lib/billing/plans";
+import type { BillingProviderName } from "@/lib/billing/provider";
 
 export function PlanGrid({
   currentTier,
   organizationId,
-  clientTokenConfigured,
+  activeProvider,
+  paddleClientTokenConfigured,
 }: {
   currentTier: PlanTier;
   organizationId: string;
-  clientTokenConfigured: boolean;
+  activeProvider: BillingProviderName | null;
+  /** Paddle's checkout overlay additionally needs a public client token beyond the server-side credentials that make it the "active provider" — Polar's checkout needs no such client-side secret. */
+  paddleClientTokenConfigured: boolean;
 }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2">
@@ -42,7 +47,9 @@ export function PlanGrid({
             <div className="mt-6">
               {isCurrent ? (
                 <Badge tone="accent">Current plan</Badge>
-              ) : plan.paddlePriceId && clientTokenConfigured ? (
+              ) : activeProvider === "polar" && plan.polarProductId ? (
+                <PolarCheckoutButton planTier={tier} planName={plan.name} />
+              ) : activeProvider === "paddle" && plan.paddlePriceId && paddleClientTokenConfigured ? (
                 <CheckoutButton
                   priceId={plan.paddlePriceId}
                   organizationId={organizationId}
@@ -50,7 +57,7 @@ export function PlanGrid({
                 />
               ) : tier !== "FREE" ? (
                 <p className="text-xs text-[var(--color-text-muted)]">
-                  {plan.paddlePriceId
+                  {plan.paddlePriceId || plan.polarProductId
                     ? "Upgrades open here once billing is configured."
                     : "Not sold yet — coming soon."}
                 </p>
