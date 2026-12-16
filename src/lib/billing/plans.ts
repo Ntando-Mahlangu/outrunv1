@@ -66,7 +66,7 @@ export const PLANS: Record<
   },
   UNLIMITED: {
     name: "Pro",
-    priceLabel: "$499/month",
+    priceLabel: "$345/month",
     features: [
       "Unlimited Growth Blueprints",
       "Unlimited prospect searches",
