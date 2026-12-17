@@ -6,7 +6,7 @@ import { SplitHeading } from "@/components/motion/split-heading";
 const OUTRUN_POINTS = [
   "Understands your business",
   "Builds strategy",
-  "Finds prospects",
+  "Researches businesses",
   "Explains recommendations",
   "Learns over time",
   "Gives daily priorities",

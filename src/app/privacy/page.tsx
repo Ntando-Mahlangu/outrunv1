@@ -16,19 +16,21 @@ export default function PrivacyPage() {
           goals.
         </p>
         <p>
-          Content Outrun generates on your behalf: your Growth Blueprint,
-          prospect research, and outreach messages.
+          Content Outrun generates for you: your Growth Blueprint, business
+          research, and drafted outreach messages (which you review, edit,
+          and send yourself).
         </p>
         <p>
-          Billing information, handled entirely by our payment processor,
-          Paddle — we never see or store your card details.
+          Billing information, handled entirely by our payment processor —
+          we never see or store your card details.
         </p>
       </LegalSection>
 
       <LegalSection title="How we use it">
         <p>
           To provide the product: generating your Growth Blueprint, finding
-          and scoring prospects, and writing outreach on your behalf.
+          and scoring businesses to research, and drafting outreach messages
+          for you to review and send yourself.
         </p>
         <p>To process payments and manage your subscription.</p>
         <p>To send account-related email (verification, password reset, billing).</p>
@@ -46,7 +48,7 @@ export default function PrivacyPage() {
           Google Places are used instead if your workspace has one of those
           integrations configured.
         </p>
-        <p>Paddle processes payments and manages billing.</p>
+        <p>Our payment processor handles payments and manages billing.</p>
         <p>Resend delivers transactional email.</p>
         <p>
           If you&apos;ve accepted analytics cookies (see &ldquo;Cookies&rdquo;
@@ -73,9 +75,9 @@ export default function PrivacyPage() {
       <LegalSection title="International data transfers">
         <p>
           Some of the providers listed above (including Anthropic, Google,
-          Paddle, and Resend) may process data outside South Africa. Where
-          that happens, we rely on those providers&apos; own data protection
-          safeguards and standard contractual terms.
+          our payment processor, and Resend) may process data outside South
+          Africa. Where that happens, we rely on those providers&apos; own
+          data protection safeguards and standard contractual terms.
         </p>
       </LegalSection>
 

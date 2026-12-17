@@ -8,8 +8,10 @@ export default function TermsPage() {
       <LegalSection title="The service">
         <p>
           Outrun is an AI growth platform that analyzes your business,
-          identifies growth opportunities, finds and researches prospective
-          customers, and generates outreach on your behalf.
+          identifies growth opportunities, and helps you research businesses
+          you may want to contact. Outrun drafts message content for you to
+          review, edit, and send yourself — Outrun does not send messages to
+          any third party on your behalf.
         </p>
       </LegalSection>
 
@@ -34,23 +36,25 @@ export default function TermsPage() {
 
       <LegalSection title="Subscriptions and billing">
         <p>
-          Paid plans are billed through Paddle. You can cancel anytime from
-          your Billing page; cancellation takes effect at the end of your
-          current billing period. Except where required by law, fees already
-          paid are non-refundable.
+          You can cancel anytime from your Billing page; cancellation takes
+          effect at the end of your current billing period. See our{" "}
+          <Link href="/refund-policy" className="text-[var(--color-accent-text)] underline">
+            Refund Policy
+          </Link>{" "}
+          for how refunds are handled.
         </p>
       </LegalSection>
 
       <LegalSection title="Acceptable use">
         <p>
-          You agree not to use Outrun to send outreach that is deceptive,
-          impersonates someone else, or violates applicable anti-spam,
-          telemarketing, or privacy laws in your or your prospects&apos;
-          jurisdiction (for example CAN-SPAM, POPIA, or GDPR). You&apos;re
-          solely responsible for how you use the outreach content, prospect
-          data, and recommendations Outrun generates, including obtaining any
-          consent or having any legal basis required before contacting a
-          prospect.
+          You agree not to send messages drafted with Outrun that are
+          deceptive, impersonate someone else, or violate applicable
+          anti-spam, telemarketing, or privacy laws in your or your
+          prospects&apos; jurisdiction (for example CAN-SPAM, POPIA, or
+          GDPR). You&apos;re solely responsible for how you use the message
+          content, business data, and recommendations Outrun generates,
+          including obtaining any consent or having any legal basis required
+          before contacting a business.
         </p>
         <p>
           You also agree not to: attempt to reverse-engineer or scrape

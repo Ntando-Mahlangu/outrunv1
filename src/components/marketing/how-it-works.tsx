@@ -20,8 +20,8 @@ const STEPS = [
   },
   {
     step: "4",
-    title: "Find and research your first prospects.",
-    body: "Search in plain English, get scored results, and generate outreach — all before you've written a single email.",
+    title: "Find and research your first businesses.",
+    body: "Search in plain English, get scored results, and generate a drafted first message — ready for you to review and send yourself.",
   },
 ];
 

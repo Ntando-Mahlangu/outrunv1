@@ -9,20 +9,20 @@ const FEATURES = [
     body: "Understand exactly how your business should grow — a scored, evidence-based strategy, not generic advice.",
   },
   {
-    title: "AI Prospect Discovery",
-    body: "Describe who you're looking for in plain English. Outrun finds qualified businesses and ranks them by fit.",
+    title: "AI Business Research",
+    body: "Describe who you're looking for in plain English. Outrun finds matching businesses from public sources and ranks them by fit.",
   },
   {
     title: "AI Company Research",
-    body: "Know every prospect before reaching out — pain points, why they match, and a recommended contact angle.",
+    body: "Know every business before you reach out — pain points, why they match, and a recommended contact angle.",
   },
   {
-    title: "AI Outreach",
-    body: "Generate a personalized first message from that research, with the reasoning behind every opening line.",
+    title: "AI Message Drafts",
+    body: "Generate a personalized first message from that research, with the reasoning behind every opening line. You review, edit, and send it yourself.",
   },
   {
     title: "Campaign Builder",
-    body: "Turn researched prospects into a drafted campaign — AI writes each message and sequences the follow-ups, you review and send.",
+    body: "Draft a personalized message for every business in a list, all at once — you review, edit, and send each one yourself.",
   },
   {
     title: "Weekly Growth Reviews",

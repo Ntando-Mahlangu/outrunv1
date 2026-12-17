@@ -13,6 +13,9 @@ export function MarketingFooter() {
           <Link href="/terms" className="hover:text-[var(--color-text-secondary)]">
             Terms
           </Link>
+          <Link href="/refund-policy" className="hover:text-[var(--color-text-secondary)]">
+            Refund Policy
+          </Link>
           <Link href="/security" className="hover:text-[var(--color-text-secondary)]">
             Security
           </Link>

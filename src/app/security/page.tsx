@@ -21,8 +21,8 @@ export default function SecurityPage() {
       <LegalSection title="Plan and billing integrity">
         <p>
           Your plan can only ever be changed by a cryptographically verified
-          webhook from our payment processor, Paddle — never by a request
-          from the browser. We never see or store your card details.
+          webhook from our payment processor — never by a request from the
+          browser. We never see or store your card details.
         </p>
       </LegalSection>
 
