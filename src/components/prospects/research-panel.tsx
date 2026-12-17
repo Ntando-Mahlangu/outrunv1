@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { Badge } from "@/components/ui/badge";
-import type { CompanyResearchData } from "@/lib/prospects/research-schema";
+import { companyResearchSchema, type CompanyResearchData } from "@/lib/prospects/research-schema";
 
 export function ResearchPanel({
   companyId,
@@ -43,6 +43,25 @@ export function ResearchPanel({
         </p>
         <Button onClick={runResearch} disabled={isLoading}>
           {isLoading ? "Researching…" : "Research This Company"}
+        </Button>
+      </div>
+    );
+  }
+
+  // Research is stored as loose JSON, so a record saved under an older
+  // version of this schema (or edited outside the app) can be missing
+  // fields the current UI expects. Validate before rendering instead of
+  // letting a missing field crash the page — worst case, ask for a refresh.
+  if (!companyResearchSchema.safeParse(research).success) {
+    return (
+      <div className="space-y-4">
+        <FormError message={error} />
+        <p className="text-sm text-[var(--color-text-secondary)]">
+          This prospect&apos;s research is in an outdated format and can&apos;t
+          be displayed. Refresh it to generate an up-to-date profile.
+        </p>
+        <Button onClick={runResearch} disabled={isLoading}>
+          {isLoading ? "Researching…" : "Refresh Research"}
         </Button>
       </div>
     );
