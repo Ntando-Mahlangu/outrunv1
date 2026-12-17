@@ -387,9 +387,8 @@ export function NewCampaignForm({
                 </p>
                 <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
                   Splits the audience roughly in half between a pain-point-first opening and an
-                  opportunity-first opening, so you can compare which lands better. There&apos;s no
-                  inbox integration yet, so replies are tracked by marking them yourself on the
-                  campaign page — not automatically detected.
+                  opportunity-first opening, so you can compare which phrasing you want to use
+                  before sending anything.
                 </p>
               </div>
             </label>

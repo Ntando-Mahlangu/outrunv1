@@ -9,8 +9,6 @@ import * as campaignRepository from "@/lib/repositories/campaign-repository";
  * only makes sense once a campaign has actually launched (READY) — a
  * DRAFT still being built or a COMPLETED one has nothing running to
  * pause. Resuming only makes sense from PAUSED, for the same reason.
- * src/lib/outreach/send.ts is what actually stops sends once paused;
- * this just flips the switch.
  */
 export async function setCampaignPaused(
   organizationId: string,

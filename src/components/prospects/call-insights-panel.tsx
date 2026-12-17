@@ -6,12 +6,10 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import type { CallInsightsResult } from "@/lib/prospects/call-insights";
 
-// docs/07 "AI IMPROVEMENT LOOP" extended to cold-calling: same pattern as
-// ImprovementLoopPanel (src/components/campaigns/improvement-loop-panel.tsx)
-// for outreach, but this page has no server-rendered parent to hand it
-// initial data (prospects/page.tsx is entirely client-driven by search
-// state), so this fetches its own data on mount instead of taking it as a
-// prop.
+// docs/07 "AI IMPROVEMENT LOOP" extended to cold-calling: this page has no
+// server-rendered parent to hand it initial data (prospects/page.tsx is
+// entirely client-driven by search state), so this fetches its own data on
+// mount instead of taking it as a prop.
 export function CallInsightsPanel() {
   const [result, setResult] = useState<CallInsightsResult | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);

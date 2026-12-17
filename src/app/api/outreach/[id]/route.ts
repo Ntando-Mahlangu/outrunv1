@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization } from "@/lib/org";
-import { updateOutreachMessageContent } from "@/lib/outreach/send";
+import { updateOutreachMessageContent } from "@/lib/outreach/message";
 import { UserFacingError } from "@/lib/errors";
 import { captureError } from "@/lib/observability";
 import { parseJsonBody } from "@/lib/validate-request";

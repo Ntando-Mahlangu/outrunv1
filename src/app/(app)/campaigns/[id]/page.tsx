@@ -3,11 +3,10 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization, getMembershipFor } from "@/lib/org";
 import { prisma } from "@/lib/prisma";
-import { isEmailSendingConfigured } from "@/lib/email";
 import { canManageCampaigns } from "@/lib/teams/permissions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CampaignSendPanel } from "@/components/campaigns/campaign-send-panel";
+import { CampaignMessagesPanel } from "@/components/campaigns/campaign-messages-panel";
 import { CampaignExportPanel } from "@/components/campaigns/campaign-export-panel";
 import { SaveAsTemplateButton } from "@/components/campaigns/save-as-template-button";
 import { CampaignWarningsPanel } from "@/components/campaigns/campaign-warnings-panel";
@@ -139,11 +138,7 @@ export default async function CampaignDetailPage({
 
       <CampaignWarningsPanel messages={campaign.messages} />
 
-      <CampaignSendPanel
-        campaignId={campaign.id}
-        initialMessages={campaign.messages}
-        emailConfigured={isEmailSendingConfigured()}
-      />
+      <CampaignMessagesPanel initialMessages={campaign.messages} />
 
       <CampaignExportPanel
         campaignId={campaign.id}

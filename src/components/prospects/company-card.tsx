@@ -69,6 +69,10 @@ export function CompanyCard({
         </p>
       )}
 
+      {company.contactEmail && (
+        <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">{company.contactEmail}</p>
+      )}
+
       <div className="mt-3 flex gap-2">
         <Link
           href={`/prospects/${company.id}`}

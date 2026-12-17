@@ -33,9 +33,8 @@ export type CallInsightsResult = {
   patterns: CallPatternInsight[];
 };
 
-// Same honesty bar as the outreach Improvement Loop
-// (src/lib/campaigns/improvement-loop.ts) — a pattern only surfaces once
-// it clears a minimum sample size and a minimum gap between buckets, so
+// A pattern only surfaces once it clears a minimum sample size and a
+// minimum gap between buckets, so
 // "no-website leads convert better" is never asserted off three calls.
 const MIN_TOTAL_CALLS = 10;
 const MIN_BUCKET_CALLS = 3;

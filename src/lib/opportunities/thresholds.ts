@@ -1,5 +1,5 @@
-// Same "statistically-honest" spirit as src/lib/campaigns/improvement-loop.ts
-// and src/lib/prospects/call-insights.ts — every detector gates on a real
+// Same "statistically-honest" spirit as src/lib/prospects/call-insights.ts —
+// every detector gates on a real
 // minimum count before surfacing anything, so a couple of stale records
 // never gets dressed up as a business-wide "opportunity."
 export const DORMANT_MIN_DAYS_SINCE_TOUCH = 21;

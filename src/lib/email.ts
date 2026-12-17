@@ -39,15 +39,3 @@ export async function sendEmail({ to, subject, text }: SendEmailInput) {
     }
   });
 }
-
-/**
- * Auth emails silently no-op to a console log without RESEND_API_KEY —
- * fine for internal transactional mail during development. Outbound
- * prospect outreach is different: it goes to a third party, so callers
- * that send *to a prospect* (docs/outrun/07) check this first and tell
- * the user honestly rather than claiming a send that never left the
- * server.
- */
-export function isEmailSendingConfigured(): boolean {
-  return Boolean(RESEND_API_KEY);
-}

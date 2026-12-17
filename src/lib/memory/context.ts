@@ -109,10 +109,10 @@ export function formatBusinessContext(context: BusinessContext): string {
     );
   }
 
-  // docs/outrun/08 "GROWTH MEMORY" — patterns the AI Improvement Loop has
-  // identified (src/lib/campaigns/improvement-loop.ts) are genuine derived
-  // learnings, not just "something happened" — surfaced in their own
-  // section so the Growth Partner treats them as lessons, not recency noise.
+  // docs/outrun/08 "GROWTH MEMORY" — patterns identified from call outcomes
+  // (src/lib/prospects/call-insights.ts) are genuine derived learnings, not
+  // just "something happened" — surfaced in their own section so the
+  // Growth Partner treats them as lessons, not recency noise.
   const patternEvents = context.recentEvents.filter((e) => e.type === "PATTERN_IDENTIFIED");
   const otherEvents = context.recentEvents.filter((e) => e.type !== "PATTERN_IDENTIFIED");
 

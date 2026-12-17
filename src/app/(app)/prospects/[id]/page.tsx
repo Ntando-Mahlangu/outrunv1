@@ -2,7 +2,6 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization } from "@/lib/org";
-import { isEmailSendingConfigured } from "@/lib/email";
 import { isSafeHttpUrl } from "@/lib/security/safe-url";
 import { prisma } from "@/lib/prisma";
 import * as companyRepository from "@/lib/repositories/company-repository";
@@ -93,6 +92,14 @@ export default async function ProspectDetailPage({
               {company.phone}
             </a>
           )}
+          {company.contactEmail && (
+            <a
+              href={`mailto:${company.contactEmail}`}
+              className="text-sm text-[var(--color-accent-text)] hover:underline"
+            >
+              {company.contactEmail}
+            </a>
+          )}
         </div>
         <div className="mt-3 flex gap-2">
           <ScoreBadge label="Fit" score={company.fitScore ?? 0} reason={company.fitReason} />
@@ -128,7 +135,6 @@ export default async function ProspectDetailPage({
           hasResearch={Boolean(company.research)}
           initialMessages={company.outreachMessages}
           initialContactEmail={company.contactEmail}
-          emailConfigured={isEmailSendingConfigured()}
         />
       </Card>
 
