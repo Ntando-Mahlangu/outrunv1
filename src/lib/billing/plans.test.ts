@@ -58,4 +58,11 @@ describe("planTierForPriceId", () => {
     expect(planTierForPriceId("pri_starter_123")).toBe("STARTER");
     expect(planTierForPriceId("prod_starter_abc")).toBe("STARTER");
   });
+
+  it("resolves a configured tier's Paystack plan code back to that tier", async () => {
+    vi.stubEnv("PAYSTACK_STARTER_PLAN_CODE", "PLN_starter_xyz");
+    const { planTierForPriceId } = await import("./plans");
+
+    expect(planTierForPriceId("PLN_starter_xyz")).toBe("STARTER");
+  });
 });

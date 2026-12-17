@@ -1,18 +1,20 @@
 "use client";
 
-// Polar's checkout is a hosted redirect page (polar.sh/checkout/...), not an
-// in-page overlay like Paddle's — so this just asks the server to create a
-// session (components/billing/checkout-button.tsx's Paddle equivalent calls
-// Paddle.js directly instead, since Paddle's checkout needs no server round
-// trip) and navigates the whole page there, the same way manage-billing-
-// button.tsx already does for the Polar/Paddle customer portal.
+// Used for both Polar and Paystack — their checkouts are both a hosted
+// redirect page, not an in-page overlay like Paddle's (checkout-button.tsx's
+// Paddle equivalent calls Paddle.js directly instead, since Paddle's
+// checkout needs no server round trip). Creating either one needs a secret
+// key, so this just asks the server (/api/billing/checkout, which branches
+// on whichever provider is actually active) to create a session and
+// navigates the whole page there — same pattern manage-billing-button.tsx
+// already uses for the customer portal.
 
 import { useState } from "react";
 import type { PlanTier } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 
-export function PolarCheckoutButton({
+export function HostedCheckoutButton({
   planTier,
   planName,
 }: {

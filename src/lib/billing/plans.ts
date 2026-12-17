@@ -19,6 +19,8 @@ export const PLANS: Record<
     paddlePriceId: string | null;
     /** Polar has no separate "price" object — a Product carries its own recurring price, so this is a Product ID. */
     polarProductId: string | null;
+    /** Paystack's equivalent of a price ID — a recurring Plan's code. */
+    paystackPlanCode: string | null;
   }
 > = {
   FREE: {
@@ -33,6 +35,7 @@ export const PLANS: Record<
     ],
     paddlePriceId: null,
     polarProductId: null,
+    paystackPlanCode: null,
   },
   STARTER: {
     name: "Starter",
@@ -47,6 +50,7 @@ export const PLANS: Record<
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID ?? null,
     polarProductId: process.env.POLAR_STARTER_PRODUCT_ID ?? null,
+    paystackPlanCode: process.env.PAYSTACK_STARTER_PLAN_CODE ?? null,
   },
   GROWTH: {
     name: "Advanced",
@@ -63,6 +67,7 @@ export const PLANS: Record<
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_GROWTH_PRICE_ID ?? null,
     polarProductId: process.env.POLAR_GROWTH_PRODUCT_ID ?? null,
+    paystackPlanCode: process.env.PAYSTACK_GROWTH_PLAN_CODE ?? null,
   },
   UNLIMITED: {
     name: "Pro",
@@ -80,6 +85,7 @@ export const PLANS: Record<
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID ?? null,
     polarProductId: process.env.POLAR_PRO_PRODUCT_ID ?? null,
+    paystackPlanCode: process.env.PAYSTACK_PRO_PLAN_CODE ?? null,
   },
 };
 
@@ -105,7 +111,10 @@ export function isPaidPlan(tier: PlanTier): boolean {
 export function planTierForPriceId(priceId: string | null): PlanTier | null {
   if (!priceId) return null;
   const entry = (Object.entries(PLANS) as [PlanTier, (typeof PLANS)[PlanTier]][]).find(
-    ([, plan]) => plan.paddlePriceId === priceId || plan.polarProductId === priceId,
+    ([, plan]) =>
+      plan.paddlePriceId === priceId ||
+      plan.polarProductId === priceId ||
+      plan.paystackPlanCode === priceId,
   );
   return entry?.[0] ?? null;
 }

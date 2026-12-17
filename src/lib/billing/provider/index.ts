@@ -1,12 +1,17 @@
 import { PaddlePaymentProvider } from "./paddle-provider";
 import { PolarPaymentProvider } from "./polar-provider";
+import { PaystackPaymentProvider } from "./paystack-provider";
 import type { PaymentProvider } from "./types";
 
 export type { PaymentProvider, PaymentEvent, SubscriptionEvent, NormalizedSubscriptionStatus } from "./types";
 
-export type BillingProviderName = "polar" | "paddle";
+export type BillingProviderName = "paystack" | "polar" | "paddle";
 
 let provider: PaymentProvider | null = null;
+
+function isPaystackConfigured(): boolean {
+  return Boolean(process.env.PAYSTACK_SECRET_KEY);
+}
 
 function isPolarConfigured(): boolean {
   return Boolean(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_WEBHOOK_SECRET);
@@ -20,13 +25,22 @@ function isPaddleConfigured(): boolean {
  * Add another payment processor by writing a new class that implements
  * PaymentProvider and branching on an env var here — no other file in
  * the app should need to change (docs/outrun/11 Article X precedent,
- * mirroring src/lib/ai/index.ts and src/lib/leads/index.ts). Polar is
- * preferred over Paddle when both are configured — Paddle's own
- * Acceptable Use Policy rejects Outrun's lead-discovery/outreach features
- * outright, so it stays here only as a fallback, not a default.
+ * mirroring src/lib/ai/index.ts and src/lib/leads/index.ts). Paystack is
+ * preferred first: both Paddle AND Polar's Acceptable Use Policies reject
+ * Outrun's lead-discovery/outreach features outright (confirmed by an
+ * actual rejection from each), so they stay here only as fallbacks that
+ * happen to still have working code, not real options for this product.
+ * Paystack is a payment gateway, not a merchant of record — no content
+ * review gate — at the cost of Outrun handling its own sales tax/VAT
+ * compliance instead of having it handled automatically.
  */
 export function getPaymentProvider(): PaymentProvider {
   if (provider) return provider;
+
+  if (isPaystackConfigured()) {
+    provider = new PaystackPaymentProvider(process.env.PAYSTACK_SECRET_KEY!);
+    return provider;
+  }
 
   if (isPolarConfigured()) {
     provider = new PolarPaymentProvider(process.env.POLAR_ACCESS_TOKEN!, process.env.POLAR_WEBHOOK_SECRET!);
@@ -39,16 +53,17 @@ export function getPaymentProvider(): PaymentProvider {
   }
 
   throw new Error(
-    "No payment provider is configured. Set POLAR_ACCESS_TOKEN/POLAR_WEBHOOK_SECRET (or PADDLE_API_KEY/PADDLE_WEBHOOK_SECRET) in .env to enable billing.",
+    "No payment provider is configured. Set PAYSTACK_SECRET_KEY (or POLAR_ACCESS_TOKEN/POLAR_WEBHOOK_SECRET, or PADDLE_API_KEY/PADDLE_WEBHOOK_SECRET) in .env to enable billing.",
   );
 }
 
 export function isBillingConfigured(): boolean {
-  return isPolarConfigured() || isPaddleConfigured();
+  return isPaystackConfigured() || isPolarConfigured() || isPaddleConfigured();
 }
 
 /** Which provider is actually active — lets server components decide which checkout UI to render (checkout is deliberately not abstracted; see types.ts). */
 export function getActiveBillingProviderName(): BillingProviderName | null {
+  if (isPaystackConfigured()) return "paystack";
   if (isPolarConfigured()) return "polar";
   if (isPaddleConfigured()) return "paddle";
   return null;

@@ -2,7 +2,7 @@ import type { PlanTier } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CheckoutButton } from "@/components/billing/checkout-button";
-import { PolarCheckoutButton } from "@/components/billing/polar-checkout-button";
+import { HostedCheckoutButton } from "@/components/billing/hosted-checkout-button";
 import { PLANS } from "@/lib/billing/plans";
 import type { BillingProviderName } from "@/lib/billing/provider";
 
@@ -47,8 +47,10 @@ export function PlanGrid({
             <div className="mt-6">
               {isCurrent ? (
                 <Badge tone="accent">Current plan</Badge>
+              ) : activeProvider === "paystack" && plan.paystackPlanCode ? (
+                <HostedCheckoutButton planTier={tier} planName={plan.name} />
               ) : activeProvider === "polar" && plan.polarProductId ? (
-                <PolarCheckoutButton planTier={tier} planName={plan.name} />
+                <HostedCheckoutButton planTier={tier} planName={plan.name} />
               ) : activeProvider === "paddle" && plan.paddlePriceId && paddleClientTokenConfigured ? (
                 <CheckoutButton
                   priceId={plan.paddlePriceId}
@@ -57,7 +59,7 @@ export function PlanGrid({
                 />
               ) : tier !== "FREE" ? (
                 <p className="text-xs text-[var(--color-text-muted)]">
-                  {plan.paddlePriceId || plan.polarProductId
+                  {plan.paddlePriceId || plan.polarProductId || plan.paystackPlanCode
                     ? "Upgrades open here once billing is configured."
                     : "Not sold yet — coming soon."}
                 </p>
