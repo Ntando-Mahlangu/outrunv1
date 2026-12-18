@@ -108,7 +108,7 @@ describe("getRisksAndOpportunities (integration)", () => {
     });
 
     const signals = await getRisksAndOpportunities(organizationId);
-    const slowing = signals.find((s) => s.title === "Lead generation is slowing");
+    const slowing = signals.find((s) => s.title === "New prospect volume is slowing");
     expect(slowing).toBeDefined();
     expect(slowing?.urgency).toBe("This Week");
   });
@@ -130,7 +130,7 @@ describe("getRisksAndOpportunities (integration)", () => {
     });
 
     const signals = await getRisksAndOpportunities(organizationId);
-    expect(signals.find((s) => s.title === "Lead generation is slowing")).toBeUndefined();
+    expect(signals.find((s) => s.title === "New prospect volume is slowing")).toBeUndefined();
   });
 
   it("flags no follow-up activity when engaged contacts exist but no calls were logged recently", async () => {

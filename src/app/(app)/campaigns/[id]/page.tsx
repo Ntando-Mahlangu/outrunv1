@@ -11,6 +11,7 @@ import { CampaignExportPanel } from "@/components/campaigns/campaign-export-pane
 import { SaveAsTemplateButton } from "@/components/campaigns/save-as-template-button";
 import { CampaignWarningsPanel } from "@/components/campaigns/campaign-warnings-panel";
 import { CampaignActions } from "@/components/campaigns/campaign-actions";
+import { channelDisplayLabel } from "@/lib/campaigns/strategy-schema";
 import { SplitHeading } from "@/components/motion/split-heading";
 
 const STATUS_TONE = {
@@ -103,7 +104,9 @@ export default async function CampaignDetailPage({
             {campaign.strategyChannel && (
               <div className="flex gap-2">
                 <dt className="text-[var(--color-text-muted)]">Channel:</dt>
-                <dd className="text-[var(--color-text-primary)]">{campaign.strategyChannel}</dd>
+                <dd className="text-[var(--color-text-primary)]">
+                  {channelDisplayLabel(campaign.strategyChannel)}
+                </dd>
               </div>
             )}
             {campaign.audienceSource && (

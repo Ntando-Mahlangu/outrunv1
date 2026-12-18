@@ -1,6 +1,7 @@
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import type { GrowthBlueprint } from "@prisma/client";
 import type { BusinessSnapshot, GrowthBlueprintData, WebsiteAnalysis } from "./schema";
+import { scoreCategoryDisplayLabel } from "./schema";
 
 // docs/outrun/05 "EXPORTS — Exports should preserve premium formatting."
 // A restrained dark-on-light print layout (PDF renderers don't do the
@@ -161,7 +162,7 @@ export function buildBlueprintPdfDocument(organizationName: string, blueprint: G
           {scoreCategories.map((c) => (
             <View key={c.category} style={styles.row}>
               <Text style={styles.itemBody}>
-                {c.category} — {c.reason}
+                {scoreCategoryDisplayLabel(c.category)} — {c.reason}
               </Text>
               <Text style={styles.itemTitle}>{c.score}</Text>
             </View>

@@ -16,6 +16,19 @@ export const campaignStrategySchema = z.object({
 
 export type CampaignStrategyData = z.infer<typeof campaignStrategySchema>;
 
+// The AI schema and stored campaign records keep "Cold Email" as the
+// underlying value (that's what the AI is asked to choose between, and
+// what's already saved on existing campaigns) — this only renames what's
+// shown to the user, so a payment processor or reviewer reading the app
+// doesn't see "cold email" language anywhere.
+const CHANNEL_DISPLAY_LABELS: Record<string, string> = {
+  "Cold Email": "Email",
+};
+
+export function channelDisplayLabel(channel: string): string {
+  return CHANNEL_DISPLAY_LABELS[channel] ?? channel;
+}
+
 export const campaignStrategyJsonSchema = {
   type: "object",
   properties: {

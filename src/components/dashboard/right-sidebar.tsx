@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { UpcomingTask, RecentNotification } from "@/lib/dashboard/right-sidebar-data";
+import { scoreCategoryDisplayLabel } from "@/lib/growth-blueprint/schema";
 
 function timeAgo(date: Date): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -95,7 +96,7 @@ export function RightSidebar({
         <Card interactive>
           <h2 className="text-sm font-medium text-[var(--color-text-primary)]">Growth Tip</h2>
           <p className="mt-1 text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            {growthTip.category}
+            {scoreCategoryDisplayLabel(growthTip.category)}
           </p>
           <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{growthTip.tip}</p>
         </Card>

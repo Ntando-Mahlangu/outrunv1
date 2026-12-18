@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { ImpactBadge, Badge } from "@/components/ui/badge";
 import { ScoreGauge } from "@/components/growth-blueprint/score-gauge";
 import type { BusinessSnapshot, GrowthBlueprintData, WebsiteAnalysis } from "@/lib/growth-blueprint/schema";
+import { scoreCategoryDisplayLabel } from "@/lib/growth-blueprint/schema";
 
 type BlueprintFields = {
   version: number;
@@ -378,7 +379,9 @@ export function BlueprintView({
           {scoreCategories.map((c) => (
             <div key={c.category} className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-medium text-[var(--color-text-primary)]">{c.category}</p>
+                <p className="font-medium text-[var(--color-text-primary)]">
+                  {scoreCategoryDisplayLabel(c.category)}
+                </p>
                 <p className="text-sm text-[var(--color-text-secondary)]">{c.reason}</p>
               </div>
               <p className="shrink-0 text-2xl font-light text-[var(--color-text-primary)]">

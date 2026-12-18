@@ -11,6 +11,7 @@ import { SelectablePill } from "@/components/ui/selectable-pill";
 import { Badge } from "@/components/ui/badge";
 import { AudienceSourceTabs, type CompanyOption, type LeadListOption } from "./audience-source-tabs";
 import { pollJob } from "@/lib/jobs/poll-job";
+import { channelDisplayLabel } from "@/lib/campaigns/strategy-schema";
 import type { BrandVoice } from "@/lib/org/brand-voice";
 
 const OBJECTIVES = [
@@ -274,7 +275,7 @@ export function NewCampaignForm({
                 <p className="text-sm text-[var(--color-text-secondary)]">{strategy.rationale}</p>
                 <p className="text-sm text-[var(--color-text-primary)]">
                   <span className="text-[var(--color-text-muted)]">Recommended channel: </span>
-                  {strategy.recommendedChannel}
+                  {channelDisplayLabel(strategy.recommendedChannel)}
                 </p>
                 <div>
                   <p className="text-xs font-medium text-[var(--color-text-muted)]">
@@ -355,7 +356,9 @@ export function NewCampaignForm({
               {strategy && (
                 <div className="flex justify-between">
                   <dt className="text-[var(--color-text-muted)]">Channel</dt>
-                  <dd className="text-[var(--color-text-primary)]">{strategy.recommendedChannel}</dd>
+                  <dd className="text-[var(--color-text-primary)]">
+                    {channelDisplayLabel(strategy.recommendedChannel)}
+                  </dd>
                 </div>
               )}
             </dl>

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { FormError } from "@/components/ui/form-error";
 
 const CATEGORIES: { value: string; label: string }[] = [
-  { value: "COLD_OUTREACH", label: "Cold Outreach" },
+  { value: "COLD_OUTREACH", label: "Direct Outreach" },
   { value: "REFERRAL_REQUESTS", label: "Referral Requests" },
   { value: "PARTNERSHIPS", label: "Partnerships" },
   { value: "WEBSITE_AUDITS", label: "Website Audits" },

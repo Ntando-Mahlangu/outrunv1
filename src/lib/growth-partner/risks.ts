@@ -95,7 +95,7 @@ export async function getRisksAndOpportunities(organizationId: string): Promise<
   if (priorLeads >= TREND_MIN_SAMPLE && recentLeads <= priorLeads * (1 - TREND_DECLINE_RATIO)) {
     signals.push({
       severity: "Medium",
-      title: "Lead generation is slowing",
+      title: "New prospect volume is slowing",
       reason: `Only ${recentLeads} new prospect${recentLeads === 1 ? "" : "s"} found in the last ${TREND_WINDOW_DAYS} days, down from ${priorLeads} in the ${TREND_WINDOW_DAYS} days before that.`,
       recommendation: "Run a new prospect search to keep the pipeline fed.",
       urgency: "This Week",

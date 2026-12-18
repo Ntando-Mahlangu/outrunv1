@@ -1,5 +1,6 @@
 import type { GrowthBlueprint } from "@prisma/client";
 import type { BusinessSnapshot, GrowthBlueprintData, WebsiteAnalysis } from "./schema";
+import { scoreCategoryDisplayLabel } from "./schema";
 
 /** docs/outrun/05 "EXPORTS" — Markdown. Mirrors src/components/growth-blueprint/blueprint-view.tsx section by section. */
 export function blueprintToMarkdown(organizationName: string, blueprint: GrowthBlueprint): string {
@@ -102,7 +103,9 @@ export function blueprintToMarkdown(organizationName: string, blueprint: GrowthB
   });
 
   h("Score Breakdown");
-  scoreCategories.forEach((c) => lines.push(`- **${c.category}**: ${c.score}/100 — ${c.reason}`));
+  scoreCategories.forEach((c) =>
+    lines.push(`- **${scoreCategoryDisplayLabel(c.category)}**: ${c.score}/100 — ${c.reason}`),
+  );
   lines.push("");
 
   if (websiteAnalysis) {

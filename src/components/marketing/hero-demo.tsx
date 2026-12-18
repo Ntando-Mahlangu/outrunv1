@@ -105,11 +105,11 @@ function CampaignScene() {
           Quick question about your HVAC maintenance
         </p>
         <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-          Hi {"{{firstName}}"}, noticed {"{{company}}"} hasn&apos;t...
+          Hi Sarah, noticed Summit Ridge HVAC hasn&apos;t...
         </p>
       </div>
       <div className="flex gap-2">
-        {["Email", "LinkedIn", "Follow-up"].map((channel) => (
+        {["Email", "LinkedIn"].map((channel) => (
           <Badge key={channel} tone="accent">
             {channel}
           </Badge>

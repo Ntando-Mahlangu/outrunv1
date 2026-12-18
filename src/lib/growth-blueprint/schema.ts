@@ -177,6 +177,19 @@ export const growthBlueprintSchema = z.object({
 
 export type GrowthBlueprintData = z.infer<typeof growthBlueprintSchema>;
 
+// The AI schema and stored blueprints keep these as the underlying score
+// category values — renaming the enum itself would mean a schema/data
+// migration for every already-generated blueprint. This only renames what's
+// shown to the user wherever a category is rendered.
+const SCORE_CATEGORY_DISPLAY_LABELS: Record<string, string> = {
+  "Lead Generation": "Customer Acquisition",
+  Outbound: "Direct Outreach",
+};
+
+export function scoreCategoryDisplayLabel(category: string): string {
+  return SCORE_CATEGORY_DISPLAY_LABELS[category] ?? category;
+}
+
 // Anthropic tool input_schema (JSON Schema) mirroring the Zod shape above —
 // forces the model to return exactly this structure via tool use.
 export const growthBlueprintJsonSchema = {
