@@ -2,17 +2,22 @@
 
 /*
  * Outrun design tokens — docs/outrun/01-brand-design-product-principles.md
- * Light system: light grey/white surfaces, near-black text, a light-blue
- * primary accent with a cyan secondary accent for gradient treatments.
+ * Dark system (default): near-black surfaces, cool off-white text, an
+ * iridescent periwinkle-violet primary accent with an orchid-pink
+ * secondary accent for gradient treatments — a glossy, premium "liquid
+ * chrome" feel. Light mode is an opt-in variant (data-theme="light",
+ * below) carrying the same accent family onto a light surface, not a
+ * second unrelated theme.
  */
 @theme {
   /* Signature gradient pair (docs/outrun/01 "a more futuristic, luxury
-     feel") — blue through cyan, used for gradient text, glows, and the
-     aurora background. --color-accent stays the solid fill for buttons/
-     pills/focus rings; this pair is specifically for gradient treatments. */
-  --color-accent-2: #0891b2;
-  --shadow-glow: 0 0 60px -12px color-mix(in srgb, var(--color-accent) 35%, transparent);
-  --shadow-glow-lg: 0 0 120px -20px color-mix(in srgb, var(--color-accent) 30%, transparent);
+     feel") — periwinkle through orchid-pink, used for gradient text,
+     glows, and the aurora background. --color-accent stays the solid
+     fill for buttons/pills/focus rings; this pair is specifically for
+     gradient treatments. */
+  --color-accent-2: #c77dd6;
+  --shadow-glow: 0 0 60px -12px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --shadow-glow-lg: 0 0 120px -20px color-mix(in srgb, var(--color-accent) 55%, transparent);
 
   /* "Liquid glass" pass — the base surface tokens (secondary panels,
      cards, borders) are translucent rather than flat opaque colour, so
@@ -25,42 +30,42 @@
      at the specific elements that sit directly over that canvas (Card,
      the app shell header/sidebar, floating menus) — nested elements
      inside an already-blurred ancestor pick up the frosted look for
-     free just by compositing against it. Light glass panels lean on a
-     higher base opacity than the old dark theme's (rather than a strong
-     background-color difference) plus the border/shadow below to stay
-     legible against a light canvas instead of washing out to white. */
-  --color-bg-primary: #f7f8fa;
-  --color-bg-secondary: rgb(255 255 255 / 55%);
-  --color-card: rgb(255 255 255 / 70%);
-  --color-border: rgb(17 17 17 / 10%);
-  --shadow-glass: 0 8px 32px -8px rgba(17, 17, 17, 0.1),
-    inset 0 1px 0 0 rgb(255 255 255 / 70%);
+     free just by compositing against it. The border/inset-sheen below
+     carry a faint violet tint (rather than neutral white/black) so glass
+     edges catch the same cool iridescent highlight as the reference
+     "liquid chrome" mood, instead of reading as plain frosted plastic. */
+  --color-bg-primary: #0a0b10;
+  --color-bg-secondary: rgb(22 24 34 / 50%);
+  --color-card: rgb(28 30 42 / 42%);
+  --color-border: rgb(150 150 255 / 12%);
+  --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 0 rgb(180 180 255 / 12%);
   /* A deliberately more opaque glass surface for floating menus/popovers
      that sit directly over other page content (dropdowns, the global
      chat popover, the cookie banner) rather than over the fixed ambient
      background — at --color-card's usual translucency, blurred text from
      whatever's underneath still ghosts through legibly enough to clash
      with the menu's own text. Still blurred, still bordered, just denser. */
-  --color-glass-menu: rgb(255 255 255 / 94%);
-  --color-text-primary: #16181d;
-  --color-text-secondary: #4b4f58;
-  --color-text-muted: #767a85;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-error: #dc2626;
+  --color-glass-menu: rgb(16 17 26 / 92%);
+  --color-text-primary: #f2f3f8;
+  --color-text-secondary: #a9acc2;
+  --color-text-muted: #787c94;
+  --color-success: #4ade9a;
+  --color-warning: #f5b971;
+  --color-error: #f2697d;
   /* docs/outrun/15 "ACCESSIBILITY CHECKS" — --color-error reads fine as an
      icon/border color, but as foreground text on its own /10 tinted
-     background (FormError) needs more contrast against that light tint.
-     This darker variant is for that text-on-tint case specifically. */
-  --color-error-text: #b91c1c;
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
+     background (FormError) needs more contrast against that dark tint.
+     This lighter variant is for that text-on-tint case specifically. */
+  --color-error-text: #f99bb0;
+  --color-accent: #6c7ce0;
+  --color-accent-hover: #8292ee;
   /* docs/outrun/15 "ACCESSIBILITY CHECKS" — --color-accent reads white
-     text at ~8.6:1 (used for solid button/pill fills) but needs a darker
-     shade to stay AA-safe as foreground text directly on the light
-     surfaces (used in ~42 places). This darker variant is for that
+     text at a safe ratio (used for solid button/pill fills) but needs a
+     lighter shade to stay legible as foreground text directly on the
+     dark surfaces (used in ~42 places). This lighter variant is for that
      second case specifically. */
-  --color-accent-text: #1d4ed8;
+  --color-accent-text: #a3aef5;
 
   --font-sans: var(--next-font-sans), -apple-system, BlinkMacSystemFont,
     "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -104,41 +109,42 @@
 }
 
 /*
- * Dark theme — opt-in via ThemeToggle (src/components/theme/theme-toggle.tsx),
- * which sets/removes data-theme="dark" on <html> and persists the choice to
+ * Light theme — opt-in via ThemeToggle (src/components/theme/theme-toggle.tsx),
+ * which sets/removes data-theme="light" on <html> and persists the choice to
  * localStorage; ThemeInitScript (src/lib/theme.ts) applies it before first
- * paint so there's no flash of the light theme. Redefines the same custom
+ * paint so there's no flash of the wrong theme. Redefines the same custom
  * properties @theme above declares, at a narrower/higher-specificity
  * selector — since every surface in the app is styled through these
- * variables (not hardcoded colors), this one block is the entire dark
- * theme; nothing else needs to know which theme is active. These are the
- * original dark-charcoal values Outrun shipped with before the light theme
- * became the default.
+ * variables (not hardcoded colors), this one block is the entire light
+ * theme; nothing else needs to know which theme is active. Carries the
+ * same periwinkle/orchid accent family as the dark default, adjusted
+ * for AA contrast on a light surface, so switching themes still feels
+ * like the same product rather than two unrelated looks.
  */
-[data-theme="dark"] {
-  color-scheme: dark;
+[data-theme="light"] {
+  color-scheme: light;
 
-  --color-accent-2: #22d3ee;
-  --shadow-glow: 0 0 60px -12px color-mix(in srgb, var(--color-accent) 60%, transparent);
-  --shadow-glow-lg: 0 0 120px -20px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --color-accent-2: #a855c9;
+  --shadow-glow: 0 0 60px -12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  --shadow-glow-lg: 0 0 120px -20px color-mix(in srgb, var(--color-accent) 30%, transparent);
 
-  --color-bg-primary: #181818;
-  --color-bg-secondary: rgb(34 34 34 / 46%);
-  --color-card: rgb(43 43 43 / 40%);
-  --color-border: rgb(255 255 255 / 14%);
-  --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 0 rgb(255 255 255 / 10%);
-  --color-glass-menu: rgb(26 26 26 / 90%);
-  --color-text-primary: #f5f5f5;
-  --color-text-secondary: #b8b8b8;
-  --color-text-muted: #a0a0a0;
-  --color-success: #3ddc84;
-  --color-warning: #f4b400;
-  --color-error: #ea4335;
-  --color-error-text: #f47066;
-  --color-accent: #6e56cf;
-  --color-accent-hover: #7f68e0;
-  --color-accent-text: #a78bfa;
+  --color-bg-primary: #f8f8fc;
+  --color-bg-secondary: rgb(255 255 255 / 55%);
+  --color-card: rgb(255 255 255 / 70%);
+  --color-border: rgb(100 90 180 / 12%);
+  --shadow-glass: 0 8px 32px -8px rgba(60, 50, 120, 0.12),
+    inset 0 1px 0 0 rgb(255 255 255 / 70%);
+  --color-glass-menu: rgb(255 255 255 / 94%);
+  --color-text-primary: #16181d;
+  --color-text-secondary: #4b4f58;
+  --color-text-muted: #767a85;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-error-text: #b91c1c;
+  --color-accent: #5850e0;
+  --color-accent-hover: #4740c4;
+  --color-accent-text: #453dc2;
 }
 
 @layer utilities {
@@ -151,40 +157,40 @@
   .glass-sheen {
     background-image: linear-gradient(
       165deg,
-      rgb(255 255 255 / 70%) 0%,
-      rgb(255 255 255 / 0%) 45%
-    );
-  }
-
-  [data-theme="dark"] .glass-sheen {
-    background-image: linear-gradient(
-      165deg,
       rgb(255 255 255 / 10%) 0%,
       rgb(255 255 255 / 0%) 45%
     );
   }
 
-  /* LiquidMesh's ambient blobs (src/components/motion/backgrounds.tsx) —
-     "multiply" tints/darkens, reading correctly against the light theme's
-     canvas; "screen" only ever lightens, so it's what reads as a glow
-     against the dark theme's near-black canvas instead. */
-  .liquid-mesh-blob {
-    mix-blend-mode: multiply;
+  [data-theme="light"] .glass-sheen {
+    background-image: linear-gradient(
+      165deg,
+      rgb(255 255 255 / 70%) 0%,
+      rgb(255 255 255 / 0%) 45%
+    );
   }
 
-  [data-theme="dark"] .liquid-mesh-blob {
+  /* LiquidMesh's ambient blobs (src/components/motion/backgrounds.tsx) —
+     "screen" only ever lightens, reading as a glow against the dark
+     theme's near-black canvas; "multiply" tints/darkens, which is what
+     reads correctly against the light theme's canvas instead. */
+  .liquid-mesh-blob {
     mix-blend-mode: screen;
+  }
+
+  [data-theme="light"] .liquid-mesh-blob {
+    mix-blend-mode: multiply;
   }
 
   /* logo-mark.png is a light-on-transparent asset made for the dark
      theme; inverting it makes it read as a dark mark on the light
      theme's canvas, flipped back to the original under dark mode. */
   .brand-logo-mark {
-    filter: invert(1);
+    filter: none;
   }
 
-  [data-theme="dark"] .brand-logo-mark {
-    filter: none;
+  [data-theme="light"] .brand-logo-mark {
+    filter: invert(1);
   }
 
   /* Signature gradient text — headline emphasis words (docs/outrun/01). */
@@ -209,7 +215,7 @@
   }
 
   html {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   body {

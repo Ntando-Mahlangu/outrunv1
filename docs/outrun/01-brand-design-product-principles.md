@@ -72,33 +72,45 @@ Calm
 Every page should look like software worth paying for.
 ________________________________________
 COLOUR PALETTE
+Dark theme (default) — a near-black, glossy "liquid chrome" look with an
+iridescent periwinkle-violet accent, carried throughout the product.
 Primary Background
-Light Grey
-#F7F8FA
-Secondary Background
-#EEF0F3
-Cards
-#FFFFFF
+Near Black
+#0A0B10
+Secondary Background / Cards
+Translucent dark glass (frosted, not flat)
 Borders
-#E2E4E9
+Faint violet-tinted glass edge
+Primary Text
+#F2F3F8
+Secondary Text
+#A9ACC2
+Muted Text
+#787C94
+Success
+#4ADE9A
+Warning
+#F5B971
+Error
+#F2697D
+Primary Accent
+Periwinkle-Violet
+#6C7CE0
+Secondary accent (gradients only)
+Orchid-Pink
+#C77DD6
+
+Light theme (opt-in, via the theme toggle) — the same accent family
+carried onto a light, airy surface rather than a second unrelated look.
+Primary Background
+#F8F8FC
 Primary Text
 #16181D
-Secondary Text
-#4B4F58
-Muted Text
-#767A85
-Success
-#16A34A
-Warning
-#D97706
-Error
-#DC2626
 Primary Accent
-Light Blue
-#2563EB
+#5850E0
 Secondary accent (gradients only)
-Cyan
-#0891B2
+#A855C9
+
 Accent colours should be used sparingly.
 The interface should feel premium rather than colourful.
 ________________________________________

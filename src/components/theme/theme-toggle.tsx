@@ -14,14 +14,14 @@ export function ThemeToggle() {
     // React hydrated — not state React owns, so there's nothing to
     // "synchronize" via a dependency instead of this one-time read.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
   }, []);
 
   function toggle() {
     const next: Theme = theme === "dark" ? "light" : "dark";
     setTheme(next);
-    if (next === "dark") {
-      document.documentElement.setAttribute("data-theme", "dark");
+    if (next === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
     } else {
       document.documentElement.removeAttribute("data-theme");
     }
