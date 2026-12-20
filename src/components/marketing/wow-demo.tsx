@@ -7,41 +7,81 @@ import { cn } from "@/lib/cn";
 import { Reveal } from "@/components/motion/reveal";
 import { ConcentricRings } from "@/components/motion/backgrounds";
 import { SplitHeading } from "@/components/motion/split-heading";
-import { CountUp } from "@/components/motion/count-up";
 
 // docs/outrun/02 "WOW SECTION" — a fixed, clearly-labeled example scenario
-// (the same input/output the spec itself specifies), not a live AI call:
-// that keeps this section deterministic and free of API cost or prompt
-// injection risk on a public marketing page, while the Constitution's
-// anti-fabrication rule is upheld through the explicit "estimate based on
-// assumptions" caveat and the "example" labeling below. The sequence walks
-// through the actual steps Outrun performs (search → score → draft) rather
-// than jumping straight to a finished summary, so it reads as watching the
-// product work rather than looking at a still result.
-const PROMPT = "We help accounting firms automate client onboarding.";
+// (not a live AI call): deterministic, free of API cost or prompt-injection
+// risk on a public page, with the Constitution's anti-fabrication rule
+// upheld through the "example" labeling. This walks through Cold Calling —
+// docs/outrun/06/07's actual search -> call -> log-the-outcome flow — rather
+// than outreach drafting, since nothing here is ever sent to anyone
+// automatically: every step is a human making a call and recording what
+// happened, which is both the more distinctive feature and the more
+// accurate one to put front and center.
+const PROMPT = "HVAC contractors in Austin, TX";
 const TYPE_MS = 35;
 const THINK_MS = 1200;
 const REVEAL_INTERVAL_MS = 380;
 const SEARCH_PAUSE_MS = 600;
-const SCORE_PAUSE_MS = 1400;
-const DRAFT_PAUSE_MS = 500;
+const SCORE_PAUSE_MS = 1200;
+const CALLING_TRANSITION_MS = 900;
+const PER_CALL_MS = 2200;
+const OUTCOME_FLASH_MS = 550;
 
-const COMPANIES = [
-  { name: "Sterling & Co. Accounting", fit: 91 },
-  { name: "Meridian Bookkeeping", fit: 84 },
-  { name: "Harborview CPA Group", fit: 77 },
+type Outcome = "MEETING_BOOKED" | "LEAD_CAPTURED" | "IGNORED";
+
+const OUTCOME_LABELS: Record<Outcome, string> = {
+  MEETING_BOOKED: "Meeting Booked",
+  LEAD_CAPTURED: "Lead Captured",
+  IGNORED: "Call Ignored",
+};
+
+const OUTCOME_CLASSES: Record<Outcome, string> = {
+  MEETING_BOOKED:
+    "border-[var(--color-success)]/40 bg-[var(--color-success)]/10 text-[var(--color-success)]",
+  LEAD_CAPTURED: "border-[var(--color-accent)]/50 bg-[var(--color-accent)]/10 text-[var(--color-accent-text)]",
+  IGNORED: "border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)]",
+};
+
+const COMPANIES: {
+  name: string;
+  fit: number;
+  phone: string;
+  opening: string;
+  outcome: Outcome;
+}[] = [
+  {
+    name: "Summit Ridge HVAC",
+    fit: 94,
+    phone: "+1 (512) 555-0142",
+    opening:
+      "Hi, this is Jordan calling from Outrun — quick call about keeping emergency repair volume steady through the off-season. Do you have two minutes?",
+    outcome: "MEETING_BOOKED",
+  },
+  {
+    name: "Lone Star Air & Heat",
+    fit: 86,
+    phone: "+1 (512) 555-0168",
+    opening:
+      "Hi, this is Jordan from Outrun — noticed you're hiring techs but new-customer volume still runs on word-of-mouth. Got a minute?",
+    outcome: "LEAD_CAPTURED",
+  },
+  {
+    name: "Hill Country Climate Co.",
+    fit: 79,
+    phone: "+1 (512) 555-0119",
+    outcome: "IGNORED",
+    opening: "",
+  },
 ];
 
-const DRAFT_SUBJECT = "Quick question about client onboarding";
-const DRAFT_BODY = "Hi {{firstName}}, noticed {{company}} still onboards clients by hand...";
-
-type Phase = "typing" | "thinking" | "searching" | "scoring" | "drafting" | "result";
+type Phase = "typing" | "thinking" | "searching" | "scoring" | "transition" | "calling" | "summary";
 
 export function WowDemo() {
   const [typed, setTyped] = useState("");
   const [phase, setPhase] = useState<Phase>("typing");
   const [revealedCount, setRevealedCount] = useState(0);
-  const [draftTyped, setDraftTyped] = useState("");
+  const [callIndex, setCallIndex] = useState(0);
+  const [flashOutcome, setFlashOutcome] = useState(false);
 
   useEffect(() => {
     if (phase !== "typing") return;
@@ -71,24 +111,38 @@ export function WowDemo() {
 
   useEffect(() => {
     if (phase !== "scoring") return;
-    const t = setTimeout(() => setPhase("drafting"), SCORE_PAUSE_MS);
+    const t = setTimeout(() => setPhase("transition"), SCORE_PAUSE_MS);
     return () => clearTimeout(t);
   }, [phase]);
 
   useEffect(() => {
-    if (phase !== "drafting") return;
-    if (draftTyped.length >= DRAFT_BODY.length) {
-      const t = setTimeout(() => setPhase("result"), DRAFT_PAUSE_MS);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => setDraftTyped(DRAFT_BODY.slice(0, draftTyped.length + 1)), 18);
+    if (phase !== "transition") return;
+    const t = setTimeout(() => setPhase("calling"), CALLING_TRANSITION_MS);
     return () => clearTimeout(t);
-  }, [phase, draftTyped]);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "calling") return;
+    const flashTimer = setTimeout(() => setFlashOutcome(true), PER_CALL_MS - OUTCOME_FLASH_MS);
+    const advanceTimer = setTimeout(() => {
+      setFlashOutcome(false);
+      if (callIndex + 1 >= COMPANIES.length) {
+        setPhase("summary");
+      } else {
+        setCallIndex((i) => i + 1);
+      }
+    }, PER_CALL_MS);
+    return () => {
+      clearTimeout(flashTimer);
+      clearTimeout(advanceTimer);
+    };
+  }, [phase, callIndex]);
 
   function replay() {
     setTyped("");
     setRevealedCount(0);
-    setDraftTyped("");
+    setCallIndex(0);
+    setFlashOutcome(false);
     setPhase("typing");
   }
 
@@ -96,12 +150,18 @@ export function WowDemo() {
     phase === "thinking"
       ? "Outrun is thinking…"
       : phase === "searching"
-        ? "Searching for accounting firms…"
+        ? "Searching for HVAC contractors in Austin, TX…"
         : phase === "scoring"
           ? "Scoring fit against your business…"
-          : phase === "drafting"
-            ? "Drafting your first outreach message…"
+          : phase === "transition"
+            ? "Starting cold calling mode…"
             : null;
+
+  const currentCall = COMPANIES[callIndex];
+  const stats = COMPANIES.reduce<Record<Outcome, number>>(
+    (acc, c) => ({ ...acc, [c.outcome]: acc[c.outcome] + 1 }),
+    { MEETING_BOOKED: 0, LEAD_CAPTURED: 0, IGNORED: 0 },
+  );
 
   return (
     <section id="wow-demo" className="relative overflow-hidden py-20">
@@ -118,21 +178,23 @@ export function WowDemo() {
         />
         <Reveal delay={0.1}>
           <p className="mx-auto mt-4 max-w-lg text-center text-[var(--color-text-secondary)]">
-            A real business owner describes what they do. Watch Outrun search,
-            score, and draft the first move, live.
+            A real business owner searches for local prospects. Watch Outrun
+            find them, start cold calling, and log every outcome.
           </p>
         </Reveal>
 
         <Card
           className={cn(
             "mt-10 transition-shadow duration-700",
-            phase === "result" && "shadow-[var(--shadow-glow)]",
+            phase === "summary" && "shadow-[var(--shadow-glow)]",
           )}
         >
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3 font-mono text-sm text-[var(--color-text-primary)]">
-            {typed}
-            {phase === "typing" && <span className="animate-pulse">|</span>}
-          </div>
+          {phase !== "calling" && phase !== "summary" && (
+            <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3 font-mono text-sm text-[var(--color-text-primary)]">
+              {typed}
+              {phase === "typing" && <span className="animate-pulse">|</span>}
+            </div>
+          )}
 
           {workingLabel && (
             <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
@@ -168,74 +230,83 @@ export function WowDemo() {
             </div>
           )}
 
-          {phase === "drafting" && (
-            <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3">
-              <p className="text-xs font-medium text-[var(--color-text-primary)]">
-                {DRAFT_SUBJECT}
-              </p>
-              <p className="mt-1.5 min-h-[2.5rem] font-mono text-xs text-[var(--color-text-secondary)]">
-                {draftTyped}
-                <span className="animate-pulse">|</span>
-              </p>
-            </div>
+          {phase === "calling" && currentCall && (
+            <motion.div
+              key={currentCall.name}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase tracking-[0.15em] text-[var(--color-text-muted)]">
+                  {callIndex + 1} of {COMPANIES.length}
+                </span>
+                <span className="text-xs text-[var(--color-success)]">{currentCall.fit}% fit</span>
+              </div>
+              <div className="mt-3 h-1 w-full rounded-full bg-[var(--color-border)]">
+                <div
+                  className="h-full rounded-full bg-[var(--color-accent)] transition-all duration-300"
+                  style={{ width: `${(callIndex / COMPANIES.length) * 100}%` }}
+                />
+              </div>
+
+              <div className="mt-5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4 text-center">
+                <p className="text-lg font-medium text-[var(--color-text-primary)]">
+                  {currentCall.name}
+                </p>
+                <p className="mt-2 text-xl font-light text-[var(--color-accent-text)]">
+                  {currentCall.phone}
+                </p>
+                {currentCall.opening && (
+                  <p className="mx-auto mt-3 max-w-sm text-xs italic text-[var(--color-text-secondary)]">
+                    &ldquo;{currentCall.opening}&rdquo;
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {(Object.keys(OUTCOME_LABELS) as Outcome[]).map((outcome) => (
+                  <span
+                    key={outcome}
+                    className={cn(
+                      "rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-medium transition-all duration-200",
+                      OUTCOME_CLASSES[outcome],
+                      flashOutcome && outcome === currentCall.outcome
+                        ? "scale-110 opacity-100"
+                        : "opacity-40",
+                    )}
+                  >
+                    {OUTCOME_LABELS[outcome]}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
           )}
 
-          {phase === "result" && (
-            <div className="mt-6 animate-fade-in space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    Growth Score
-                  </p>
-                  <p className="text-2xl font-light text-[var(--color-text-primary)]">
-                    <CountUp value={74} />
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    Best Customer
-                  </p>
-                  <p className="text-lg text-[var(--color-text-primary)]">Accounting firms</p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    Biggest Opportunity
-                  </p>
-                  <p className="text-lg text-[var(--color-text-primary)]">Direct outreach</p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    Estimated Opportunity
-                  </p>
-                  <p className="text-lg text-[var(--color-text-primary)]">
-                    <CountUp value={240} prefix="$" suffix="k ARR" />
-                    <span className="ml-1 text-xs text-[var(--color-text-muted)]">
-                      (estimate based on assumptions)
-                    </span>
-                  </p>
-                </div>
+          {phase === "summary" && (
+            <div className="animate-fade-in">
+              <p className="text-center text-xl font-light text-[var(--color-text-primary)]">
+                You called through {COMPANIES.length} leads.
+              </p>
+              <div className="mt-6 grid grid-cols-3 gap-3">
+                {(Object.keys(OUTCOME_LABELS) as Outcome[]).map((outcome) => (
+                  <div
+                    key={outcome}
+                    className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3 text-center"
+                  >
+                    <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
+                      {OUTCOME_LABELS[outcome]}
+                    </p>
+                    <p className="mt-1 text-xl font-light text-[var(--color-text-primary)]">
+                      {stats[outcome]}
+                    </p>
+                  </div>
+                ))}
               </div>
 
-              <div className="border-t border-[var(--color-border)] pt-5">
-                <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                  Top Strategy
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {["Email", "LinkedIn", "Referrals"].map((channel) => (
-                    <span
-                      key={channel}
-                      className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1 text-xs text-[var(--color-text-secondary)]"
-                    >
-                      {channel}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between border-t border-[var(--color-border)] pt-5 text-sm">
+              <div className="mt-6 flex items-center justify-between border-t border-[var(--color-border)] pt-5 text-sm">
                 <span className="text-[var(--color-text-secondary)]">
-                  <CountUp value={148} suffix=" companies found" /> ·{" "}
-                  <CountUp value={129} suffix=" verified emails" />
+                  1 meeting booked · 1 lead captured
                 </span>
                 <span
                   className={cn(
@@ -243,14 +314,14 @@ export function WowDemo() {
                     "shadow-[0_0_20px_var(--color-accent)]",
                   )}
                 >
-                  Launch Ready
+                  Session Complete
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={replay}
-                className="mx-auto block text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]"
+                className="mx-auto mt-6 block text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]"
               >
                 Replay
               </button>
