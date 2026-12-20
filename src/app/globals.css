@@ -2,54 +2,55 @@
 
 /*
  * Outrun design tokens — docs/outrun/01-brand-design-product-principles.md
- * Dark system (default): near-black surfaces, cool off-white text, an
- * iridescent periwinkle-violet primary accent with an orchid-pink
- * secondary accent for gradient treatments — a glossy, premium "liquid
- * chrome" feel. Light mode is an opt-in variant (data-theme="light",
- * below) carrying the same accent family onto a light surface, not a
- * second unrelated theme.
+ * Dark system (default): near-black/near-white surfaces and a
+ * monochrome-driven accent (buttons/CTAs are solid near-white on dark,
+ * solid near-black on light) — a calm, flat, classy/sophisticated
+ * "data-product" look. Color is used sparingly (status colors, small
+ * feature-icon accents) rather than as a dominant brand hue. Light mode
+ * is an opt-in variant (data-theme="light", below) carrying the same
+ * restrained language onto a light surface, not a second unrelated look.
  */
 @theme {
-  /* Signature gradient pair (docs/outrun/01 "a more futuristic, luxury
-     feel") — periwinkle through orchid-pink, used for gradient text,
-     glows, and the aurora background. --color-accent stays the solid
-     fill for buttons/pills/focus rings; this pair is specifically for
-     gradient treatments. */
-  --color-accent-2: #c77dd6;
-  --shadow-glow: 0 0 60px -12px color-mix(in srgb, var(--color-accent) 60%, transparent);
-  --shadow-glow-lg: 0 0 120px -20px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  /* The text/icon colour that sits ON TOP of a solid --color-accent fill
+     (button labels, filled badges) — kept as its own token rather than a
+     hardcoded "text-white" class, because --color-accent itself is now
+     near-white on dark / near-black on light, so the right foreground
+     flips with the theme too. */
+  --color-accent-foreground: #0e0e10;
+  /* A muted neutral for the rare subtle gradient/emphasis treatment —
+     deliberately desaturated rather than a second bright brand hue, to
+     stay inside the flat/restrained look rather than reading as
+     colourful. --color-accent stays the solid fill for buttons/pills/
+     focus rings; this is specifically for the signature text emphasis. */
+  --color-accent-2: #71717a;
+  --shadow-glow: 0 0 40px -16px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  --shadow-glow-lg: 0 0 80px -24px color-mix(in srgb, var(--color-accent) 20%, transparent);
 
-  /* "Liquid glass" pass — the base surface tokens (secondary panels,
-     cards, borders) are translucent rather than flat opaque colour, so
-     every existing usage of them (Card, Button, Input, dropdowns, nested
-     stat boxes — dozens of call sites app-wide) reads as frosted glass
-     the moment the element sits over the ambient background/lattice,
-     with zero per-component changes required. --color-bg-primary stays
-     fully opaque: it's the base canvas everything else floats above, not
-     a glass surface itself. Actual blur (backdrop-filter) is added only
-     at the specific elements that sit directly over that canvas (Card,
-     the app shell header/sidebar, floating menus) — nested elements
-     inside an already-blurred ancestor pick up the frosted look for
-     free just by compositing against it. The border/inset-sheen below
-     carry a faint violet tint (rather than neutral white/black) so glass
-     edges catch the same cool iridescent highlight as the reference
-     "liquid chrome" mood, instead of reading as plain frosted plastic. */
-  --color-bg-primary: #0a0b10;
-  --color-bg-secondary: rgb(22 24 34 / 50%);
-  --color-card: rgb(28 30 42 / 42%);
-  --color-border: rgb(150 150 255 / 12%);
-  --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 0 rgb(180 180 255 / 12%);
-  /* A deliberately more opaque glass surface for floating menus/popovers
-     that sit directly over other page content (dropdowns, the global
-     chat popover, the cookie banner) rather than over the fixed ambient
+  /* Surfaces lean mostly opaque (not heavily translucent/frosted) to
+     read as flat, crisp cards rather than glass — closer to plain
+     panels with a thin hairline border and a soft shadow than to a
+     blurred "liquid glass" look. The existing backdrop-blur on Card/
+     Button/dropdowns is harmless at this opacity (there's little
+     translucency left to blur), so no per-component changes are needed
+     to get the crisper look. --color-bg-primary stays fully opaque:
+     it's the base canvas everything else floats above, not a glass
+     surface itself. */
+  --color-bg-primary: #0e0e10;
+  --color-bg-secondary: rgb(24 24 27 / 60%);
+  --color-card: rgb(30 30 33 / 88%);
+  --color-border: rgb(255 255 255 / 10%);
+  --shadow-glass: 0 4px 16px -6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 0 rgb(255 255 255 / 6%);
+  /* A deliberately more opaque surface for floating menus/popovers that
+     sit directly over other page content (dropdowns, the global chat
+     popover, the cookie banner) rather than over the fixed ambient
      background — at --color-card's usual translucency, blurred text from
      whatever's underneath still ghosts through legibly enough to clash
-     with the menu's own text. Still blurred, still bordered, just denser. */
-  --color-glass-menu: rgb(16 17 26 / 92%);
-  --color-text-primary: #f2f3f8;
-  --color-text-secondary: #a9acc2;
-  --color-text-muted: #787c94;
+     with the menu's own text. Still bordered, just denser. */
+  --color-glass-menu: rgb(16 16 18 / 95%);
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
   --color-success: #4ade9a;
   --color-warning: #f5b971;
   --color-error: #f2697d;
@@ -58,14 +59,13 @@
      background (FormError) needs more contrast against that dark tint.
      This lighter variant is for that text-on-tint case specifically. */
   --color-error-text: #f99bb0;
-  --color-accent: #6c7ce0;
-  --color-accent-hover: #8292ee;
-  /* docs/outrun/15 "ACCESSIBILITY CHECKS" — --color-accent reads white
-     text at a safe ratio (used for solid button/pill fills) but needs a
-     lighter shade to stay legible as foreground text directly on the
-     dark surfaces (used in ~42 places). This lighter variant is for that
-     second case specifically. */
-  --color-accent-text: #a3aef5;
+  --color-accent: #fafafa;
+  --color-accent-hover: #ffffff;
+  /* docs/outrun/15 "ACCESSIBILITY CHECKS" — --color-accent is near-white
+     (right for a solid button fill with dark foreground text) but needs
+     a dimmer shade to stay comfortable as foreground text/links directly
+     on the dark surfaces (used in ~42 places), rather than glaring white. */
+  --color-accent-text: #d4d4d8;
 
   --font-sans: var(--next-font-sans), -apple-system, BlinkMacSystemFont,
     "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -116,35 +116,35 @@
  * properties @theme above declares, at a narrower/higher-specificity
  * selector — since every surface in the app is styled through these
  * variables (not hardcoded colors), this one block is the entire light
- * theme; nothing else needs to know which theme is active. Carries the
- * same periwinkle/orchid accent family as the dark default, adjusted
- * for AA contrast on a light surface, so switching themes still feels
- * like the same product rather than two unrelated looks.
+ * theme; nothing else needs to know which theme is active. Same
+ * monochrome-driven, restrained language as the dark default, inverted,
+ * so switching themes still feels like the same product.
  */
 [data-theme="light"] {
   color-scheme: light;
 
-  --color-accent-2: #a855c9;
-  --shadow-glow: 0 0 60px -12px color-mix(in srgb, var(--color-accent) 35%, transparent);
-  --shadow-glow-lg: 0 0 120px -20px color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --color-accent-foreground: #ffffff;
+  --color-accent-2: #71717a;
+  --shadow-glow: 0 0 40px -16px color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --shadow-glow-lg: 0 0 80px -24px color-mix(in srgb, var(--color-accent) 10%, transparent);
 
-  --color-bg-primary: #f8f8fc;
-  --color-bg-secondary: rgb(255 255 255 / 55%);
-  --color-card: rgb(255 255 255 / 70%);
-  --color-border: rgb(100 90 180 / 12%);
-  --shadow-glass: 0 8px 32px -8px rgba(60, 50, 120, 0.12),
+  --color-bg-primary: #fafaf8;
+  --color-bg-secondary: rgb(255 255 255 / 70%);
+  --color-card: rgb(255 255 255 / 92%);
+  --color-border: rgb(0 0 0 / 8%);
+  --shadow-glass: 0 4px 16px -6px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 0 rgb(255 255 255 / 70%);
-  --color-glass-menu: rgb(255 255 255 / 94%);
-  --color-text-primary: #16181d;
-  --color-text-secondary: #4b4f58;
-  --color-text-muted: #767a85;
+  --color-glass-menu: rgb(255 255 255 / 96%);
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
+  --color-text-muted: #8a8a94;
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-error: #dc2626;
   --color-error-text: #b91c1c;
-  --color-accent: #5850e0;
-  --color-accent-hover: #4740c4;
-  --color-accent-text: #453dc2;
+  --color-accent: #18181b;
+  --color-accent-hover: #000000;
+  --color-accent-text: #3f3f56;
 }
 
 @layer utilities {
@@ -153,11 +153,12 @@
      ~40% down the surface, layered on top of whichever bg-[var(--color-
      card|bg-secondary)] colour the element already has (background-image
      and background-color are independent properties, so this composes
-     with any existing Tailwind bg-* class instead of replacing it). */
+     with any existing Tailwind bg-* class instead of replacing it). Kept
+     subtle now that surfaces lean opaque/flat rather than glassy. */
   .glass-sheen {
     background-image: linear-gradient(
       165deg,
-      rgb(255 255 255 / 10%) 0%,
+      rgb(255 255 255 / 5%) 0%,
       rgb(255 255 255 / 0%) 45%
     );
   }
@@ -165,7 +166,7 @@
   [data-theme="light"] .glass-sheen {
     background-image: linear-gradient(
       165deg,
-      rgb(255 255 255 / 70%) 0%,
+      rgb(255 255 255 / 50%) 0%,
       rgb(255 255 255 / 0%) 45%
     );
   }
@@ -193,19 +194,13 @@
     filter: invert(1);
   }
 
-  /* Signature gradient text — headline emphasis words (docs/outrun/01). */
+  /* Signature text emphasis — headline emphasis words (docs/outrun/01).
+     A flat, restrained colour rather than an animated multi-stop
+     gradient/shimmer, to match the calmer "classy/sophisticated" look —
+     emphasis here reads as a confident colour choice, not a visual
+     effect. */
   .text-gradient-signature {
-    background-image: linear-gradient(
-      100deg,
-      var(--color-accent-text) 0%,
-      var(--color-accent-2) 50%,
-      var(--color-accent-text) 100%
-    );
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: var(--animate-shimmer);
+    color: var(--color-accent-text);
   }
 }
 

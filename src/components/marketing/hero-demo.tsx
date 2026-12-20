@@ -142,7 +142,7 @@ function LaunchScene() {
         <p className="text-sm font-medium text-[var(--color-text-primary)]">Ready to grow</p>
         <p className="text-xs text-[var(--color-text-muted)]">Everything is prepared</p>
       </div>
-      <span className="rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-1.5 text-xs font-medium text-white shadow-[0_0_24px_var(--color-accent)]">
+      <span className="rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-1.5 text-xs font-medium text-[var(--color-accent-foreground)] shadow-[0_0_24px_var(--color-accent)]">
         Launch
       </span>
     </div>

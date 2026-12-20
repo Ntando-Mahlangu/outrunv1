@@ -310,7 +310,7 @@ export function WowDemo() {
                 </span>
                 <span
                   className={cn(
-                    "rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-1.5 text-xs font-medium text-white",
+                    "rounded-[var(--radius-md)] bg-[var(--color-accent)] px-4 py-1.5 text-xs font-medium text-[var(--color-accent-foreground)]",
                     "shadow-[0_0_20px_var(--color-accent)]",
                   )}
                 >
