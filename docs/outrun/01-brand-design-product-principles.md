@@ -72,21 +72,23 @@ Calm
 Every page should look like software worth paying for.
 ________________________________________
 COLOUR PALETTE
-Dark theme (default) — a near-black, glossy "liquid chrome" look with an
-iridescent periwinkle-violet accent, carried throughout the product.
+Dark theme (default) — a flat, monochrome, classy/sophisticated
+"data-product" look. Colour used sparingly (status indicators, small
+feature-icon accents) rather than as a dominant brand hue; the accent
+itself is near-white, not a colour.
 Primary Background
 Near Black
-#0A0B10
+#0E0E10
 Secondary Background / Cards
-Translucent dark glass (frosted, not flat)
+Mostly opaque dark panel (flat, not glassy)
 Borders
-Faint violet-tinted glass edge
+Faint light-on-dark hairline
 Primary Text
-#F2F3F8
+#FAFAFA
 Secondary Text
-#A9ACC2
+#A1A1AA
 Muted Text
-#787C94
+#71717A
 Success
 #4ADE9A
 Warning
@@ -94,22 +96,23 @@ Warning
 Error
 #F2697D
 Primary Accent
-Periwinkle-Violet
-#6C7CE0
-Secondary accent (gradients only)
-Orchid-Pink
-#C77DD6
+Near-White (solid button/pill fills)
+#FAFAFA
+Secondary accent (rare emphasis only)
+Muted Neutral Grey
+#71717A
 
-Light theme (opt-in, via the theme toggle) — the same accent family
-carried onto a light, airy surface rather than a second unrelated look.
+Light theme (opt-in, via the theme toggle) — the same restrained,
+monochrome language inverted onto a light surface.
 Primary Background
-#F8F8FC
+#FAFAF8
 Primary Text
-#16181D
+#18181B
 Primary Accent
-#5850E0
-Secondary accent (gradients only)
-#A855C9
+Near-Black (solid button/pill fills)
+#18181B
+Secondary accent (rare emphasis only)
+#71717A
 
 Accent colours should be used sparingly.
 The interface should feel premium rather than colourful.
