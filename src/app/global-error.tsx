@@ -34,22 +34,22 @@ export default function GlobalError({
             flexDirection: "column",
             gap: "1rem",
             padding: "1.5rem",
-            backgroundColor: "#0a0b10",
-            color: "#f2f3f8",
+            backgroundColor: "#0e0e10",
+            color: "#fafafa",
             fontFamily: "system-ui, sans-serif",
             textAlign: "center",
           }}
         >
           <h1 style={{ fontSize: "1.5rem", fontWeight: 300 }}>Something went wrong</h1>
-          <p style={{ color: "#a9acc2", maxWidth: "28rem" }}>
+          <p style={{ color: "#a1a1aa", maxWidth: "28rem" }}>
             We hit an unexpected error. It&apos;s been logged and we&apos;re looking into it —
             try again in a moment.
           </p>
           <button
             onClick={reset}
             style={{
-              backgroundColor: "#6c7ce0",
-              color: "white",
+              backgroundColor: "#fafafa",
+              color: "#0e0e10",
               border: "none",
               borderRadius: "8px",
               padding: "0.625rem 1.5rem",

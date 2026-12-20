@@ -25,7 +25,7 @@ export function renderOgImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#0a0b10",
+          backgroundColor: "#0e0e10",
           gap: 28,
         }}
       >
@@ -39,8 +39,8 @@ export function renderOgImage() {
             gap: 12,
           }}
         >
-          <div style={{ fontSize: 72, fontWeight: 600, color: "#f2f3f8" }}>Outrun</div>
-          <div style={{ fontSize: 30, fontWeight: 400, color: "#a9acc2" }}>
+          <div style={{ fontSize: 72, fontWeight: 600, color: "#fafafa" }}>Outrun</div>
+          <div style={{ fontSize: 30, fontWeight: 400, color: "#a1a1aa" }}>
             Your AI Growth Partner.
           </div>
         </div>
