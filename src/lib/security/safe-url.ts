@@ -4,9 +4,9 @@
  * React does not sanitize dangerous URL schemes (`javascript:`, `data:`,
  * ...) in attribute values the way it auto-escapes text content, so a
  * stored `javascript:...` value reaching an `<a href>` unchecked executes
- * on click. Guards both the write side (CSV import, src/lib/prospects/import-csv.ts)
- * and the render side (src/app/(app)/prospects/[id]/page.tsx) so any future
- * write path into the same field is covered too.
+ * on click. Guards the render side (src/app/(app)/prospects/[id]/page.tsx)
+ * so it doesn't matter which write path a company's website field came in
+ * through — a search provider, a future import, or anything else.
  */
 export function isSafeHttpUrl(value: string): boolean {
   try {

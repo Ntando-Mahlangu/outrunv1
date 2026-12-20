@@ -33,14 +33,13 @@ function ProspectsPageContent() {
   const [interpretation, setInterpretation] = useState<Interpretation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
-  const [isImporting, setIsImporting] = useState(false);
-  const [importSummary, setImportSummary] = useState<{ imported: number; skipped: string[] } | null>(
-    null,
-  );
   const [filters, setFilters] = useState<ProspectFilters>(DEFAULT_PROSPECT_FILTERS);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isCalling, setIsCalling] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isSavingList, setIsSavingList] = useState(false);
+  const [newListName, setNewListName] = useState("");
+  const [isCreatingList, setIsCreatingList] = useState(false);
+  const [saveListStatus, setSaveListStatus] = useState<string | null>(null);
 
   const categories = useMemo(
     () =>
@@ -110,31 +109,38 @@ function ProspectsPageContent() {
     void runSearch(q);
   }, [searchParams]);
 
-  async function handleImportFile(file: File) {
+  async function handleSaveList(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newListName.trim() || !filteredCompanies || filteredCompanies.length === 0) return;
     setError(null);
-    setImportSummary(null);
-    setIsImporting(true);
-    setSelectedIds(new Set());
-
+    setSaveListStatus(null);
+    setIsCreatingList(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/prospects/import", { method: "POST", body: formData });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Something went wrong.");
-
-      setCompanies((prev) => {
-        const byId = new Map((prev ?? []).map((c) => [c.id, c]));
-        (body.companies as Company[]).forEach((c) => byId.set(c.id, c));
-        return Array.from(byId.values());
+      const createRes = await fetch("/api/lead-lists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newListName.trim() }),
       });
-      setInterpretation(null);
-      setImportSummary({ imported: body.companies.length, skipped: body.skipped ?? [] });
-      setFilters(DEFAULT_PROSPECT_FILTERS);
+      const createBody = await createRes.json();
+      if (!createRes.ok) throw new Error(createBody.error ?? "Something went wrong.");
+
+      await Promise.all(
+        filteredCompanies.map((c) =>
+          fetch(`/api/prospects/${c.id}/lists`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ leadListId: createBody.list.id }),
+          }),
+        ),
+      );
+
+      setSaveListStatus(`Saved ${filteredCompanies.length} to "${createBody.list.name}".`);
+      setNewListName("");
+      setIsSavingList(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
-      setIsImporting(false);
+      setIsCreatingList(false);
     }
   }
 
@@ -171,47 +177,35 @@ function ProspectsPageContent() {
             {isSearching ? "Searching…" : "Search"}
           </Button>
         </Magnetic>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".csv,text/csv"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleImportFile(file);
-            e.target.value = "";
-          }}
-        />
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={isImporting}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {isImporting ? "Importing…" : "Import CSV"}
-        </Button>
+        {filteredCompanies && filteredCompanies.length > 0 && (
+          <Button type="button" variant="secondary" onClick={() => setIsSavingList((s) => !s)}>
+            Save list
+          </Button>
+        )}
       </form>
 
-      <FormError message={error} />
-
-      {importSummary && (
-        <div className="space-y-1 text-sm text-[var(--color-text-secondary)]">
-          <p>
-            Imported{" "}
-            <span className="text-[var(--color-text-primary)]">
-              {importSummary.imported} compan{importSummary.imported === 1 ? "y" : "ies"}
-            </span>{" "}
-            from your CSV.
-          </p>
-          {importSummary.skipped.length > 0 && (
-            <ul className="list-disc space-y-0.5 pl-5 text-xs text-[var(--color-text-muted)]">
-              {importSummary.skipped.map((reason, i) => (
-                <li key={i}>{reason}</li>
-              ))}
-            </ul>
-          )}
-        </div>
+      {isSavingList && filteredCompanies && filteredCompanies.length > 0 && (
+        <form onSubmit={handleSaveList} className="flex gap-3">
+          <Input
+            aria-label="New list name"
+            placeholder={`Name this list of ${filteredCompanies.length}…`}
+            value={newListName}
+            onChange={(e) => setNewListName(e.target.value)}
+          />
+          <Button type="submit" variant="secondary" disabled={isCreatingList || !newListName.trim()}>
+            {isCreatingList ? "Saving…" : "Save"}
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => setIsSavingList(false)}>
+            Cancel
+          </Button>
+        </form>
       )}
+
+      {saveListStatus && (
+        <p className="text-sm text-[var(--color-success)]">{saveListStatus}</p>
+      )}
+
+      <FormError message={error} />
 
       {interpretation && companies !== null && (
         <div className="text-sm text-[var(--color-text-secondary)]">
