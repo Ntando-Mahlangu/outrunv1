@@ -1,13 +1,18 @@
 import { PaddlePaymentProvider } from "./paddle-provider";
 import { PolarPaymentProvider } from "./polar-provider";
 import { PaystackPaymentProvider } from "./paystack-provider";
+import { DodoPaymentProvider } from "./dodo-provider";
 import type { PaymentProvider } from "./types";
 
 export type { PaymentProvider, PaymentEvent, SubscriptionEvent, NormalizedSubscriptionStatus } from "./types";
 
-export type BillingProviderName = "paystack" | "polar" | "paddle";
+export type BillingProviderName = "dodo" | "paystack" | "polar" | "paddle";
 
 let provider: PaymentProvider | null = null;
+
+function isDodoConfigured(): boolean {
+  return Boolean(process.env.DODO_PAYMENTS_API_KEY && process.env.DODO_PAYMENTS_WEBHOOK_KEY);
+}
 
 function isPaystackConfigured(): boolean {
   return Boolean(process.env.PAYSTACK_SECRET_KEY);
@@ -25,17 +30,23 @@ function isPaddleConfigured(): boolean {
  * Add another payment processor by writing a new class that implements
  * PaymentProvider and branching on an env var here — no other file in
  * the app should need to change (docs/outrun/11 Article X precedent,
- * mirroring src/lib/ai/index.ts and src/lib/leads/index.ts). Paystack is
- * preferred first: both Paddle AND Polar's Acceptable Use Policies reject
- * Outrun's lead-discovery/outreach features outright (confirmed by an
- * actual rejection from each), so they stay here only as fallbacks that
- * happen to still have working code, not real options for this product.
- * Paystack is a payment gateway, not a merchant of record — no content
- * review gate — at the cost of Outrun handling its own sales tax/VAT
- * compliance instead of having it handled automatically.
+ * mirroring src/lib/ai/index.ts and src/lib/leads/index.ts). Dodo is
+ * preferred first: it's a Merchant of Record with broad country/currency
+ * coverage (including the US/UK), unlike Paystack (no confirmed USD/GBP
+ * settlement for a South-Africa-based merchant). Paystack stays next: a
+ * payment gateway, not a merchant of record, so it runs no Acceptable-Use
+ * content review — both Paddle and Polar rejected Outrun's lead-discovery/
+ * outreach features outright on that review, and stay here only as
+ * fallbacks that happen to still have working code, not real options for
+ * this product.
  */
 export function getPaymentProvider(): PaymentProvider {
   if (provider) return provider;
+
+  if (isDodoConfigured()) {
+    provider = new DodoPaymentProvider(process.env.DODO_PAYMENTS_API_KEY!, process.env.DODO_PAYMENTS_WEBHOOK_KEY!);
+    return provider;
+  }
 
   if (isPaystackConfigured()) {
     provider = new PaystackPaymentProvider(process.env.PAYSTACK_SECRET_KEY!);
@@ -53,16 +64,17 @@ export function getPaymentProvider(): PaymentProvider {
   }
 
   throw new Error(
-    "No payment provider is configured. Set PAYSTACK_SECRET_KEY (or POLAR_ACCESS_TOKEN/POLAR_WEBHOOK_SECRET, or PADDLE_API_KEY/PADDLE_WEBHOOK_SECRET) in .env to enable billing.",
+    "No payment provider is configured. Set DODO_PAYMENTS_API_KEY/DODO_PAYMENTS_WEBHOOK_KEY (or PAYSTACK_SECRET_KEY, or POLAR_ACCESS_TOKEN/POLAR_WEBHOOK_SECRET, or PADDLE_API_KEY/PADDLE_WEBHOOK_SECRET) in .env to enable billing.",
   );
 }
 
 export function isBillingConfigured(): boolean {
-  return isPaystackConfigured() || isPolarConfigured() || isPaddleConfigured();
+  return isDodoConfigured() || isPaystackConfigured() || isPolarConfigured() || isPaddleConfigured();
 }
 
 /** Which provider is actually active — lets server components decide which checkout UI to render (checkout is deliberately not abstracted; see types.ts). */
 export function getActiveBillingProviderName(): BillingProviderName | null {
+  if (isDodoConfigured()) return "dodo";
   if (isPaystackConfigured()) return "paystack";
   if (isPolarConfigured()) return "polar";
   if (isPaddleConfigured()) return "paddle";

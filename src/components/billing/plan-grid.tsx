@@ -47,6 +47,8 @@ export function PlanGrid({
             <div className="mt-6">
               {isCurrent ? (
                 <Badge tone="accent">Current plan</Badge>
+              ) : activeProvider === "dodo" && plan.dodoProductId ? (
+                <HostedCheckoutButton planTier={tier} planName={plan.name} />
               ) : activeProvider === "paystack" && plan.paystackPlanCode ? (
                 <HostedCheckoutButton planTier={tier} planName={plan.name} />
               ) : activeProvider === "polar" && plan.polarProductId ? (
@@ -59,7 +61,7 @@ export function PlanGrid({
                 />
               ) : tier !== "FREE" ? (
                 <p className="text-xs text-[var(--color-text-muted)]">
-                  {plan.paddlePriceId || plan.polarProductId || plan.paystackPlanCode
+                  {plan.paddlePriceId || plan.polarProductId || plan.paystackPlanCode || plan.dodoProductId
                     ? "Upgrades open here once billing is configured."
                     : "Not sold yet — coming soon."}
                 </p>

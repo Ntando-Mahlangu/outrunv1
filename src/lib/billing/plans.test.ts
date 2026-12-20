@@ -65,4 +65,11 @@ describe("planTierForPriceId", () => {
 
     expect(planTierForPriceId("PLN_starter_xyz")).toBe("STARTER");
   });
+
+  it("resolves a configured tier's Dodo product ID back to that tier", async () => {
+    vi.stubEnv("DODO_STARTER_PRODUCT_ID", "pdt_starter_abc");
+    const { planTierForPriceId } = await import("./plans");
+
+    expect(planTierForPriceId("pdt_starter_abc")).toBe("STARTER");
+  });
 });
