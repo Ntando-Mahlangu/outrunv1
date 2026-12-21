@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization, getUserMemberships } from "@/lib/org";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
+import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { WorkspaceSwitcher } from "@/components/team/workspace-switcher";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -59,7 +60,10 @@ export default async function DashboardLayout({
           the header's own 64px height into the content area below. Those
           dropdowns need to reliably win regardless of how far they extend. */}
       <header className="glass-sheen relative z-20 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-6 backdrop-blur-2xl print:hidden">
-        <Logo />
+        <div className="flex items-center gap-3">
+          <MobileNav />
+          <Logo />
+        </div>
         <div className="flex items-center gap-4">
           {organization && <GlobalSearch />}
           {organization && organization.planTier !== "UNLIMITED" && (
