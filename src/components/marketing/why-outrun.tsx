@@ -14,7 +14,7 @@ const OUTRUN_POINTS = [
 ];
 
 const OTHER_TOOLS = [
-  "Lead database",
+  "Static lead lists",
   "CRM",
   "Email software",
   "Reporting dashboard",

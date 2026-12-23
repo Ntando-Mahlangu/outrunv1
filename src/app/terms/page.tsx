@@ -7,11 +7,30 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service" updated={TERMS_UPDATED_LABEL}>
       <LegalSection title="The service">
         <p>
-          Outrun is an AI growth platform that analyzes your business,
-          identifies growth opportunities, and helps you research businesses
-          you may want to contact. Outrun drafts message content for you to
-          review, edit, and send yourself — Outrun does not send messages to
-          any third party on your behalf.
+          Outrun is an AI growth platform. It analyzes your business and
+          generates a Growth Blueprint; helps you find and research qualified
+          leads using public business-directory data; drafts outreach message
+          content for campaigns you review, edit, and send yourself; gives
+          you a log to track calls you place manually from your own phone;
+          analyzes your website for an AI-generated SEO health score and
+          content suggestions; and surfaces daily recommendations through the
+          AI Growth Partner. Outrun does not send messages, place calls, or
+          take any outreach action on any third party on your behalf — every
+          action a Growth Service (as defined below) suggests is carried out
+          by you.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="GTM Services">
+        <p>
+          &ldquo;Growth Services&rdquo; means every go-to-market feature
+          Outrun offers, including lead discovery and company research, the
+          Growth Blueprint, campaign and outreach drafting, the cold-calling
+          log, the SEO Growth Engine, and the AI Growth Partner. This section
+          and &ldquo;Acceptable use,&rdquo; &ldquo;Not professional
+          advice,&rdquo; and &ldquo;No guarantee of results&rdquo; below apply
+          to all Growth Services equally — adding a new one in the future
+          doesn&apos;t change the terms that govern it.
         </p>
       </LegalSection>
 
@@ -47,14 +66,26 @@ export default function TermsPage() {
 
       <LegalSection title="Acceptable use">
         <p>
-          You agree not to send messages drafted with Outrun that are
-          deceptive, impersonate someone else, or violate applicable
-          anti-spam, telemarketing, or privacy laws in your or your
-          prospects&apos; jurisdiction (for example CAN-SPAM, POPIA, or
-          GDPR). You&apos;re solely responsible for how you use the message
-          content, business data, and recommendations Outrun generates,
-          including obtaining any consent or having any legal basis required
-          before contacting a business.
+          You agree not to send messages, make calls, or take any other
+          outreach action drafted or logged with Outrun that is deceptive,
+          impersonates someone else, or violates applicable anti-spam,
+          telemarketing, do-not-call, consumer-protection, or privacy laws in
+          your or your prospects&apos; jurisdiction (for example CAN-SPAM,
+          the TCPA and National Do Not Call Registry, POPIA, or GDPR).
+          You&apos;re solely responsible for how you use the message content,
+          call logs, business data, and recommendations Outrun generates,
+          including obtaining any consent, registering on any required
+          do-not-call lists, or having any other legal basis required before
+          contacting a business.
+        </p>
+        <p>
+          Outrun&apos;s cold-calling feature only logs outcomes you report —
+          calls are placed by you, from your own phone, using your own
+          telecom service; Outrun doesn&apos;t autodial, robocall, or record
+          any call. If you choose to record a call yourself, you&apos;re
+          solely responsible for complying with call-recording consent laws
+          (including one-party and two-party/all-party consent rules) in
+          every jurisdiction involved.
         </p>
         <p>
           You also agree not to: attempt to reverse-engineer or scrape
@@ -77,11 +108,36 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Not professional advice">
+        <p>
+          Growth Blueprints, AI Growth Partner recommendations, SEO
+          suggestions, and every other output of a Growth Service are
+          informational only — they&apos;re not legal, financial, tax,
+          marketing-compliance, or other professional advice. Consult a
+          qualified professional before making a material business decision
+          based on anything Outrun generates.
+        </p>
+      </LegalSection>
+
       <LegalSection title="No guarantee of results">
         <p>
           Outrun helps you identify and act on growth opportunities. We
           don&apos;t guarantee any particular business outcome, lead quality,
-          response rate, or revenue result from using the service.
+          response rate, search engine ranking, or revenue result from using
+          the service.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Third-party services and integrations">
+        <p>
+          Some Outrun features rely on third-party providers — for example,
+          business-directory and mapping data sources, AI model providers,
+          and the payment processor that handles billing. These providers
+          have their own terms, and Outrun isn&apos;t responsible for their
+          availability, accuracy, pricing, or conduct. If you connect a
+          third-party integration (such as a CRM, email, or calendar
+          provider), your use of it is also governed by that provider&apos;s
+          own terms.
         </p>
       </LegalSection>
 
