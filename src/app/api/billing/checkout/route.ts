@@ -5,6 +5,7 @@ import { getCurrentOrganization } from "@/lib/org";
 import { createPolarCheckoutUrl, isPolarCheckoutConfigured } from "@/lib/billing/polar-checkout";
 import { createPaystackCheckoutUrl, isPaystackCheckoutConfigured } from "@/lib/billing/paystack-checkout";
 import { createDodoCheckoutUrl, isDodoCheckoutConfigured } from "@/lib/billing/dodo-checkout";
+import { createCreemCheckoutUrl, isCreemCheckoutConfigured } from "@/lib/billing/creem-checkout";
 import { getActiveBillingProviderName } from "@/lib/billing/provider";
 import { PLANS } from "@/lib/billing/plans";
 import { captureError } from "@/lib/observability";
@@ -20,7 +21,12 @@ const checkoutSchema = z.object({
 
 export async function POST(request: NextRequest) {
   const activeProvider = getActiveBillingProviderName();
-  if (activeProvider !== "dodo" && activeProvider !== "paystack" && activeProvider !== "polar") {
+  if (
+    activeProvider !== "creem" &&
+    activeProvider !== "dodo" &&
+    activeProvider !== "paystack" &&
+    activeProvider !== "polar"
+  ) {
     return NextResponse.json({ error: "Checkout is not available right now." }, { status: 501 });
   }
 
@@ -40,6 +46,14 @@ export async function POST(request: NextRequest) {
   const plan = PLANS[parsed.data.planTier];
 
   try {
+    if (activeProvider === "creem") {
+      if (!plan.creemProductId || !isCreemCheckoutConfigured()) {
+        return NextResponse.json({ error: "Not sold yet — coming soon." }, { status: 400 });
+      }
+      const url = await createCreemCheckoutUrl(plan.creemProductId, organization.id);
+      return NextResponse.json({ url });
+    }
+
     if (activeProvider === "dodo") {
       if (!plan.dodoProductId || !isDodoCheckoutConfigured()) {
         return NextResponse.json({ error: "Not sold yet — coming soon." }, { status: 400 });

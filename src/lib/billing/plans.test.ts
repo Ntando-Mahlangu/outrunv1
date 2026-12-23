@@ -72,4 +72,11 @@ describe("planTierForPriceId", () => {
 
     expect(planTierForPriceId("pdt_starter_abc")).toBe("STARTER");
   });
+
+  it("resolves a configured tier's Creem product ID back to that tier", async () => {
+    vi.stubEnv("CREEM_STARTER_PRODUCT_ID", "prod_starter_abc");
+    const { planTierForPriceId } = await import("./plans");
+
+    expect(planTierForPriceId("prod_starter_abc")).toBe("STARTER");
+  });
 });

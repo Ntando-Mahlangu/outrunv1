@@ -23,6 +23,8 @@ export const PLANS: Record<
     paystackPlanCode: string | null;
     /** Same as Polar — Dodo has no separate "price" object, a Product carries its own recurring price. */
     dodoProductId: string | null;
+    /** Same as Polar/Dodo — Creem has no separate "price" object, a Product carries its own recurring price. */
+    creemProductId: string | null;
   }
 > = {
   FREE: {
@@ -39,6 +41,7 @@ export const PLANS: Record<
     polarProductId: null,
     paystackPlanCode: null,
     dodoProductId: null,
+    creemProductId: null,
   },
   STARTER: {
     name: "Starter",
@@ -55,6 +58,7 @@ export const PLANS: Record<
     polarProductId: process.env.POLAR_STARTER_PRODUCT_ID ?? null,
     paystackPlanCode: process.env.PAYSTACK_STARTER_PLAN_CODE ?? null,
     dodoProductId: process.env.DODO_STARTER_PRODUCT_ID ?? null,
+    creemProductId: process.env.CREEM_STARTER_PRODUCT_ID ?? null,
   },
   GROWTH: {
     name: "Advanced",
@@ -73,6 +77,7 @@ export const PLANS: Record<
     polarProductId: process.env.POLAR_GROWTH_PRODUCT_ID ?? null,
     paystackPlanCode: process.env.PAYSTACK_GROWTH_PLAN_CODE ?? null,
     dodoProductId: process.env.DODO_GROWTH_PRODUCT_ID ?? null,
+    creemProductId: process.env.CREEM_GROWTH_PRODUCT_ID ?? null,
   },
   UNLIMITED: {
     name: "Pro",
@@ -92,6 +97,7 @@ export const PLANS: Record<
     polarProductId: process.env.POLAR_PRO_PRODUCT_ID ?? null,
     paystackPlanCode: process.env.PAYSTACK_PRO_PLAN_CODE ?? null,
     dodoProductId: process.env.DODO_PRO_PRODUCT_ID ?? null,
+    creemProductId: process.env.CREEM_PRO_PRODUCT_ID ?? null,
   },
 };
 
@@ -121,7 +127,8 @@ export function planTierForPriceId(priceId: string | null): PlanTier | null {
       plan.paddlePriceId === priceId ||
       plan.polarProductId === priceId ||
       plan.paystackPlanCode === priceId ||
-      plan.dodoProductId === priceId,
+      plan.dodoProductId === priceId ||
+      plan.creemProductId === priceId,
   );
   return entry?.[0] ?? null;
 }
