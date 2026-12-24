@@ -55,12 +55,21 @@ export default function TermsPage() {
 
       <LegalSection title="Subscriptions and billing">
         <p>
-          You can cancel anytime from your Billing page; cancellation takes
-          effect at the end of your current billing period. See our{" "}
+          Paid plans are billed in advance on a recurring basis (monthly or
+          annually, as selected at checkout) and automatically renew at the
+          end of each billing period unless you cancel before it ends. You
+          can cancel anytime from your Billing page; cancellation takes
+          effect at the end of your current billing period, and you keep
+          access to paid features until then. See our{" "}
           <Link href="/refund-policy" className="text-[var(--color-accent-text)] underline">
             Refund Policy
           </Link>{" "}
           for how refunds are handled.
+        </p>
+        <p>
+          If you initiate a chargeback or payment dispute with your bank or
+          card issuer instead of contacting us first, we reserve the right
+          to suspend your account while the dispute is resolved.
         </p>
       </LegalSection>
 
@@ -133,14 +142,18 @@ export default function TermsPage() {
           Some Outrun features rely on third-party providers — for example,
           business-directory and mapping data sources and AI model providers.
           Payments are processed by Creem (creem.io), our payment processor
-          and merchant of record — Creem is the seller of record for your
-          subscription, handles your payment details, and its own terms and
-          privacy policy govern that part of the transaction. These
-          providers have their own terms, and Outrun isn&apos;t responsible
-          for their availability, accuracy, pricing, or conduct. If you
-          connect a third-party integration (such as a CRM, email, or
-          calendar provider), your use of it is also governed by that
-          provider&apos;s own terms.
+          and merchant of record. When you purchase a subscription, you&apos;re
+          entering into that transaction with Creem, and you agree to be
+          bound by Creem&apos;s Terms of Service and Privacy Policy in
+          addition to these Terms. Creem handles payment processing,
+          applicable sales tax/VAT/GST calculation and remittance, invoicing,
+          billing inquiries, and payment-related disputes — Outrun doesn&apos;t
+          collect, store, or process your card or payment account details
+          directly. These providers have their own terms, and Outrun
+          isn&apos;t responsible for their availability, accuracy, pricing,
+          or conduct. If you connect a third-party integration (such as a
+          CRM, email, or calendar provider), your use of it is also governed
+          by that provider&apos;s own terms.
         </p>
       </LegalSection>
 

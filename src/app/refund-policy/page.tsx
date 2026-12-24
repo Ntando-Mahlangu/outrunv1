@@ -34,6 +34,10 @@ export default function RefundPolicyPage() {
           the reason for the request. We review every request individually
           and respond within a few business days.
         </p>
+        <p>
+          We don&apos;t refund fees for an account we suspended or terminated
+          for violating our Terms of Service or Acceptable Use rules.
+        </p>
       </LegalSection>
 
       <LegalSection title="Free plan">

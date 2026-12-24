@@ -51,8 +51,9 @@ export default function PrivacyPage() {
         <p>
           Creem (creem.io), our payment processor and merchant of record,
           handles payments and manages billing — Creem is the seller of
-          record for your subscription and may process your payment and
-          billing information under its own privacy policy.
+          record for your subscription and processes your payment details,
+          billing information, tax information, and transaction history
+          under its own privacy policy.
         </p>
         <p>Resend delivers transactional email.</p>
         <p>
