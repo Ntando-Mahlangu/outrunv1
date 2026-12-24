@@ -131,13 +131,16 @@ export default function TermsPage() {
       <LegalSection title="Third-party services and integrations">
         <p>
           Some Outrun features rely on third-party providers — for example,
-          business-directory and mapping data sources, AI model providers,
-          and the payment processor that handles billing. These providers
-          have their own terms, and Outrun isn&apos;t responsible for their
-          availability, accuracy, pricing, or conduct. If you connect a
-          third-party integration (such as a CRM, email, or calendar
-          provider), your use of it is also governed by that provider&apos;s
-          own terms.
+          business-directory and mapping data sources and AI model providers.
+          Payments are processed by Creem (creem.io), our payment processor
+          and merchant of record — Creem is the seller of record for your
+          subscription, handles your payment details, and its own terms and
+          privacy policy govern that part of the transaction. These
+          providers have their own terms, and Outrun isn&apos;t responsible
+          for their availability, accuracy, pricing, or conduct. If you
+          connect a third-party integration (such as a CRM, email, or
+          calendar provider), your use of it is also governed by that
+          provider&apos;s own terms.
         </p>
       </LegalSection>
 

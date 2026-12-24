@@ -21,8 +21,8 @@ export default function PrivacyPage() {
           and send yourself).
         </p>
         <p>
-          Billing information, handled entirely by our payment processor —
-          we never see or store your card details.
+          Billing information, handled entirely by our payment processor,
+          Creem (creem.io) — we never see or store your card details.
         </p>
       </LegalSection>
 
@@ -48,7 +48,12 @@ export default function PrivacyPage() {
           Google Places are used instead if your workspace has one of those
           integrations configured.
         </p>
-        <p>Our payment processor handles payments and manages billing.</p>
+        <p>
+          Creem (creem.io), our payment processor and merchant of record,
+          handles payments and manages billing — Creem is the seller of
+          record for your subscription and may process your payment and
+          billing information under its own privacy policy.
+        </p>
         <p>Resend delivers transactional email.</p>
         <p>
           If you&apos;ve accepted analytics cookies (see &ldquo;Cookies&rdquo;
@@ -75,9 +80,9 @@ export default function PrivacyPage() {
       <LegalSection title="International data transfers">
         <p>
           Some of the providers listed above (including Anthropic, Google,
-          our payment processor, and Resend) may process data outside South
-          Africa. Where that happens, we rely on those providers&apos; own
-          data protection safeguards and standard contractual terms.
+          Creem, and Resend) may process data outside South Africa. Where
+          that happens, we rely on those providers&apos; own data protection
+          safeguards and standard contractual terms.
         </p>
       </LegalSection>
 
