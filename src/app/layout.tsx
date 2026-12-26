@@ -4,6 +4,7 @@ import { headers, cookies } from "next/headers";
 import { Manrope, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { Analytics } from "@vercel/analytics/next";
 import { AnalyticsScripts } from "@/components/analytics/analytics-scripts";
 import { CookieConsentBanner } from "@/components/legal/cookie-consent-banner";
 import { COOKIE_CONSENT_COOKIE, isCookieConsent } from "@/lib/cookie-consent";
@@ -97,6 +98,7 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
         {consent === "accepted" && <AnalyticsScripts nonce={nonce} />}
         <CookieConsentBanner initialConsent={consent} />
+        <Analytics />
       </body>
     </html>
   );
