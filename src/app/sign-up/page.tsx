@@ -13,6 +13,9 @@ import { FormError } from "@/components/ui/form-error";
 import { GoogleIcon } from "@/components/icons/google-icon";
 import { MicrosoftIcon } from "@/components/icons/microsoft-icon";
 import { MagicLinkPanel } from "@/components/auth/magic-link-panel";
+import { TurnstileWidget } from "@/components/auth/turnstile-widget";
+
+const turnstileConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -26,6 +29,7 @@ export default function SignUpPage() {
   const [microsoftEnabled, setMicrosoftEnabled] = useState(false);
   const [useMagicLink, setUseMagicLink] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/config")
@@ -46,15 +50,22 @@ export default function SignUpPage() {
       setError("Please agree to the Terms of Service and Privacy Policy to continue.");
       return;
     }
+    if (turnstileConfigured && !turnstileToken) {
+      setError("Please complete the verification challenge to continue.");
+      return;
+    }
     setError(null);
     setIsSubmitting(true);
 
-    const { error: signUpError } = await authClient.signUp.email({
-      name: `${firstName.trim()} ${lastName.trim()}`.trim(),
-      email,
-      password,
-      callbackURL: "/welcome",
-    });
+    const { error: signUpError } = await authClient.signUp.email(
+      {
+        name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+        email,
+        password,
+        callbackURL: "/welcome",
+      },
+      turnstileToken ? { headers: { "x-captcha-response": turnstileToken } } : undefined,
+    );
 
     setIsSubmitting(false);
 
@@ -161,7 +172,13 @@ export default function SignUpPage() {
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting || !agreedToTerms}>
+            {turnstileConfigured && <TurnstileWidget onToken={setTurnstileToken} />}
+
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isSubmitting || !agreedToTerms || (turnstileConfigured && !turnstileToken)}
+            >
               {isSubmitting ? "Creating your account…" : "Continue"}
             </Button>
           </form>

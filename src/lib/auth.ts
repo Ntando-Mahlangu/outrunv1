@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { genericOAuth, microsoftEntraId } from "better-auth/plugins/generic-oauth";
-import { twoFactor, emailOTP } from "better-auth/plugins";
+import { twoFactor, emailOTP, captcha } from "better-auth/plugins";
 import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
@@ -14,6 +14,10 @@ const googleConfigured = Boolean(
 
 const microsoftConfigured = Boolean(
   process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET,
+);
+
+const turnstileConfigured = Boolean(
+  process.env.TURNSTILE_SECRET_KEY && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 );
 
 // Better Auth only trusts baseURL's own origin by default — it rejects
@@ -147,6 +151,21 @@ export const auth = betterAuth({
     twoFactor({
       issuer: "Outrun",
     }),
+    // Bot-signup protection. Scoped to the email/password sign-up form
+    // only (not sign-in, which the user explicitly didn't want gated, and
+    // not magic-link, which shares one endpoint between sign-up and
+    // sign-in for existing accounts) — src/components/auth/turnstile-widget.tsx
+    // renders the widget and src/app/sign-up/page.tsx sends its token as
+    // the x-captcha-response header this plugin reads.
+    ...(turnstileConfigured
+      ? [
+          captcha({
+            provider: "cloudflare-turnstile",
+            secretKey: process.env.TURNSTILE_SECRET_KEY!,
+            endpoints: ["/sign-up/email"],
+          }),
+        ]
+      : []),
   ],
 
   session: {
