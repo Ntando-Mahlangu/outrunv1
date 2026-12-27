@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization, getUserMemberships } from "@/lib/org";
+import { prisma } from "@/lib/prisma";
+import { TERMS_VERSION } from "@/lib/legal";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -23,6 +25,19 @@ export default async function DashboardLayout({
   const session = await getCurrentSession();
   if (!session) redirect("/sign-in");
   if (!session.user.emailVerified) redirect("/verify-email");
+
+  // Better Auth's session object doesn't carry termsVersion (see
+  // src/app/api/auth/accept-terms/route.ts), so this is the one place a
+  // returning, already-verified user's acceptance gets checked against the
+  // current terms — the Terms of Service's "material changes may require
+  // you to re-accept" promise, enforced here since /welcome (where
+  // TermsAcceptanceRecorder normally fires) is never revisited after
+  // onboarding.
+  const currentUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { termsVersion: true },
+  });
+  if (currentUser?.termsVersion !== TERMS_VERSION) redirect("/accept-terms");
 
   const [organization, memberships] = await Promise.all([
     getCurrentOrganization(session.user.id),
