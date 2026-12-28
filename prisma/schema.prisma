@@ -213,7 +213,6 @@ model Organization {
   leadLists        LeadList[]
   refundRequests   RefundRequest[]
   strategicReviews StrategicReview[]
-  campaignTemplates CampaignTemplate[]
   jobs             Job[]
   auditLogs        AuditLog[]
   notifications    Notification[]
@@ -572,18 +571,6 @@ model Campaign {
   // Preview; never re-derives membership from it.
   audienceSource String?
 
-  // Autonomous Growth Mode (docs/outrun/07), scoped deliberately narrow:
-  // only auto-sends messages already generated within this reviewed,
-  // launched campaign — never generates or launches a campaign on its
-  // own. Owner/Admin-gated, opt-in, user-configurable daily cap.
-  // lastAutonomousSendAt is surfaced in the UI so the owner can tell
-  // whether a scheduled job is actually running this, rather than
-  // assuming it is just because the toggle is on.
-  autonomousSendEnabled   Boolean   @default(false)
-  autonomousDailyLimit    Int       @default(10)
-  autonomousSendEnabledAt DateTime?
-  lastAutonomousSendAt    DateTime?
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -591,37 +578,6 @@ model Campaign {
 
   @@index([organizationId])
   @@map("campaign")
-}
-
-enum CampaignTemplateCategory {
-  COLD_OUTREACH
-  REFERRAL_REQUESTS
-  PARTNERSHIPS
-  WEBSITE_AUDITS
-  CONSULTATION_OFFERS
-  PRODUCT_LAUNCHES
-}
-
-// docs/outrun/07 "CAMPAIGN LIBRARY" — a reusable starting point (name,
-// category, objective, A/B setting), not a snapshot of generated
-// messages, since outreach content is always written fresh from a
-// specific audience's research. "Templates should remain editable" —
-// every field can be changed after creation.
-model CampaignTemplate {
-  id String @id @default(uuid())
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  name      String
-  category  CampaignTemplateCategory
-  objective String
-  abTest    Boolean @default(false)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("campaign_template")
 }
 
 // Joins a User to an Organization with a role (docs/outrun/14 permissions).

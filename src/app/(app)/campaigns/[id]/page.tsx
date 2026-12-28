@@ -8,7 +8,6 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CampaignMessagesPanel } from "@/components/campaigns/campaign-messages-panel";
 import { CampaignExportPanel } from "@/components/campaigns/campaign-export-panel";
-import { SaveAsTemplateButton } from "@/components/campaigns/save-as-template-button";
 import { CampaignWarningsPanel } from "@/components/campaigns/campaign-warnings-panel";
 import { CampaignActions } from "@/components/campaigns/campaign-actions";
 import { channelDisplayLabel } from "@/lib/campaigns/strategy-schema";
@@ -63,11 +62,6 @@ export default async function CampaignDetailPage({
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{campaign.objective}</p>
         </div>
         <div className="flex items-center gap-3">
-          <SaveAsTemplateButton
-            defaultName={campaign.name}
-            objective={campaign.objective}
-            abTest={campaign.messages.some((m) => m.variantLabel !== null)}
-          />
           <Badge tone={STATUS_TONE[campaign.status]}>{campaign.status}</Badge>
           <CampaignActions
             campaignId={campaign.id}

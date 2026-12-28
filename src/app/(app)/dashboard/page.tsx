@@ -50,7 +50,7 @@ function greeting(date: Date) {
 function quickActions(hasBlueprint: boolean) {
   return [
     { href: "/prospects", label: "Find Companies" },
-    { href: "/campaigns/new", label: "Launch Campaign" },
+    { href: "/campaigns", label: "Launch Campaign" },
     { href: "/seo", label: "Analyse Website" },
     { href: "/growth-partner/reviews", label: "Run Weekly Review" },
     { href: "/blueprint", label: hasBlueprint ? "Update Growth Blueprint" : "Generate Growth Blueprint" },

@@ -5,14 +5,13 @@ import { getCurrentOrganization, getMembershipFor } from "@/lib/org";
 import { canManageCampaigns } from "@/lib/teams/permissions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import * as campaignRepository from "@/lib/repositories/campaign-repository";
 import { getOpportunityFeed } from "@/lib/growth-partner/opportunity-feed";
 import { OpportunityFeedPanel } from "@/components/growth-partner/opportunity-feed-panel";
 import { CampaignActions } from "@/components/campaigns/campaign-actions";
+import { CampaignEmailingLauncher } from "@/components/campaigns/campaign-emailing-launcher";
 import { SplitHeading } from "@/components/motion/split-heading";
-import { Magnetic } from "@/components/motion/magnetic";
 
 const STATUS_TONE = {
   DRAFT: "low",
@@ -53,44 +52,23 @@ export default async function CampaignsPage({
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <SplitHeading
-            as="h1"
-            text="Campaigns"
-            className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
-          />
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            Batch outreach across a chosen audience of researched prospects.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/campaigns/library"
-            className="text-sm text-[var(--color-accent-text)] hover:underline"
-          >
-            Campaign Library
-          </Link>
-          <Magnetic strength={0.15}>
-            <Link href="/campaigns/new" className={cn(buttonVariants())}>
-              Create Campaign
-            </Link>
-          </Magnetic>
-        </div>
+      <div>
+        <SplitHeading
+          as="h1"
+          text="Campaigns"
+          className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
+        />
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+          Find contact emails and draft outreach for a saved list of prospects, one at a time.
+          Nothing is ever sent automatically — you copy each message yourself.
+        </p>
       </div>
 
-      {totalCount === 0 ? (
-        <Card interactive className="text-center">
-          <p className="text-[var(--color-text-secondary)]">
-            You haven&apos;t created your first campaign yet. Research a few
-            prospects, then build a campaign around them.
-          </p>
-          <Link href="/campaigns/new" className={cn(buttonVariants(), "mt-4 inline-flex")}>
-            Create Campaign
-          </Link>
-        </Card>
-      ) : (
+      <CampaignEmailingLauncher />
+
+      {totalCount > 0 && (
         <div className="space-y-4">
+          <h2 className="text-lg font-medium text-[var(--color-text-primary)]">Past Campaigns</h2>
           {campaigns.map((campaign) => (
             <Card key={campaign.id} interactive>
               <div className="flex items-center justify-between gap-4">

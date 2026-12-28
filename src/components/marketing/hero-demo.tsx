@@ -153,7 +153,7 @@ const SCENES = [
   { path: "/onboarding", eyebrow: "Understanding your business", Scene: OnboardingScene },
   { path: "/blueprint", eyebrow: "Growth Blueprint generated", Scene: BlueprintScene },
   { path: "/prospects", eyebrow: "Best-fit prospects found", Scene: ProspectsScene },
-  { path: "/campaigns/new", eyebrow: "Campaign prepared", Scene: CampaignScene },
+  { path: "/campaigns", eyebrow: "Campaign prepared", Scene: CampaignScene },
   { path: "/growth-partner", eyebrow: "Daily briefing ready", Scene: GrowthPartnerScene },
   { path: "/dashboard", eyebrow: "Ready to launch", Scene: LaunchScene },
 ] as const;

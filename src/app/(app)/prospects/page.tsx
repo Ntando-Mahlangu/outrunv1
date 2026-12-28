@@ -16,7 +16,6 @@ import {
 } from "@/components/prospects/filter-bar";
 import { BulkActionsBar } from "@/components/prospects/bulk-actions-bar";
 import { ColdCallingMode } from "@/components/prospects/cold-calling-mode";
-import { ColdEmailingMode } from "@/components/prospects/cold-emailing-mode";
 import { CallInsightsPanel } from "@/components/prospects/call-insights-panel";
 import { SplitHeading } from "@/components/motion/split-heading";
 import { Magnetic } from "@/components/motion/magnetic";
@@ -37,7 +36,6 @@ function ProspectsPageContent() {
   const [filters, setFilters] = useState<ProspectFilters>(DEFAULT_PROSPECT_FILTERS);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isCalling, setIsCalling] = useState(false);
-  const [isEmailing, setIsEmailing] = useState(false);
   const [isSavingList, setIsSavingList] = useState(false);
   const [newListName, setNewListName] = useState("");
   const [isCreatingList, setIsCreatingList] = useState(false);
@@ -276,10 +274,7 @@ function ProspectsPageContent() {
           />
 
           {filteredCompanies && filteredCompanies.length > 0 && (
-            <div className="flex justify-end gap-3">
-              <Button type="button" variant="secondary" onClick={() => setIsEmailing(true)}>
-                Start Emailing
-              </Button>
+            <div className="flex justify-end">
               <Button type="button" variant="secondary" onClick={() => setIsCalling(true)}>
                 Start Calling
               </Button>
@@ -309,9 +304,6 @@ function ProspectsPageContent() {
 
       {isCalling && filteredCompanies && filteredCompanies.length > 0 && (
         <ColdCallingMode companies={filteredCompanies} onClose={() => setIsCalling(false)} />
-      )}
-      {isEmailing && filteredCompanies && filteredCompanies.length > 0 && (
-        <ColdEmailingMode companies={filteredCompanies} onClose={() => setIsEmailing(false)} />
       )}
     </div>
   );
