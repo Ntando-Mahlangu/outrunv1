@@ -72,7 +72,11 @@ export function parseWebsiteSignals(url: string, html: string): WebsiteSignals {
   };
 }
 
-async function fetchHtml(url: string): Promise<string> {
+/** Exported for src/lib/prospects/email-discovery.ts, which needs the
+ * same SSRF-safe fetch for a different purpose (finding a contact email
+ * rather than SEO signals) — reusing this rather than a second copy of
+ * the security-sensitive dispatcher wiring. */
+export async function fetchHtml(url: string): Promise<string> {
   const response = await fetch(url, {
     headers: { "User-Agent": "OutrunBot/1.0 (+https://outrun.app)" },
     signal: AbortSignal.timeout(10_000),

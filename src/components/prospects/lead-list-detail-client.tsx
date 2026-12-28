@@ -17,6 +17,7 @@ import {
 } from "@/components/prospects/filter-bar";
 import { BulkActionsBar } from "@/components/prospects/bulk-actions-bar";
 import { ColdCallingMode } from "@/components/prospects/cold-calling-mode";
+import { ColdEmailingMode } from "@/components/prospects/cold-emailing-mode";
 import { CountUp } from "@/components/motion/count-up";
 
 export function LeadListDetailClient({
@@ -45,6 +46,7 @@ export function LeadListDetailClient({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [calledIds] = useState(() => new Set(calledCompanyIds));
   const [isCalling, setIsCalling] = useState(false);
+  const [isEmailing, setIsEmailing] = useState(false);
 
   const categories = useMemo(
     () => Array.from(new Set(companies.map((c) => c.category).filter((c): c is string => Boolean(c)))).sort(),
@@ -202,6 +204,9 @@ export function LeadListDetailClient({
                   already called
                 </span>
               )}
+              <Button type="button" variant="secondary" onClick={() => setIsEmailing(true)}>
+                Start Emailing
+              </Button>
               <Button type="button" variant="secondary" onClick={() => setIsCalling(true)}>
                 {isResuming ? "Resume Calling" : uncalledCompanies.length === 0 ? "Call Again" : "Start Calling"}
               </Button>
@@ -267,6 +272,9 @@ export function LeadListDetailClient({
 
       {isCalling && callQueue.length > 0 && (
         <ColdCallingMode companies={callQueue} onClose={() => setIsCalling(false)} />
+      )}
+      {isEmailing && filteredCompanies.length > 0 && (
+        <ColdEmailingMode companies={filteredCompanies} onClose={() => setIsEmailing(false)} />
       )}
     </div>
   );
