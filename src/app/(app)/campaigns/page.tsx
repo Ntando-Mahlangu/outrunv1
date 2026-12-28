@@ -59,8 +59,8 @@ export default async function CampaignsPage({
           className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Find contact emails and draft outreach for a saved list of prospects, one at a time.
-          Nothing is ever sent automatically — you copy each message yourself.
+          Find contact emails and draft outreach for your leads, one at a time. Nothing is ever
+          sent automatically — you copy each message yourself.
         </p>
       </div>
 

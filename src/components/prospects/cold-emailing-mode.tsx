@@ -10,24 +10,21 @@ import { ScoreBadge } from "@/components/prospects/score-badge";
 import { cn } from "@/lib/cn";
 
 // docs/outrun/06/07 — the same rapid-fire, one-at-a-time triage pattern
-// as ColdCallingMode, for email instead of phone: find the prospect's
-// contact email from their own website (never guessed, never bought
-// from a third-party enrichment list), draft a message, and let the
-// human copy it into their own mail client and self-report what
-// happened. Outrun never sends anything on its own behalf — there's no
-// send integration anywhere in this app, by design.
-type Outcome = "SENT" | "NO_EMAIL_FOUND" | "SAVE_FOR_LATER";
+// as ColdCallingMode, for email instead of phone: draft a message for a
+// prospect whose email the launcher already found on their own website
+// (never guessed, never bought from a third-party enrichment list —
+// see CampaignEmailingLauncher, which only ever queues prospects a
+// contact email was actually found for), then let the human copy it
+// into their own mail client and self-report what happened. Outrun
+// never sends anything on its own behalf — there's no send integration
+// anywhere in this app, by design.
+type Outcome = "SENT" | "SAVE_FOR_LATER";
 
 const OUTCOME_CONFIG: Record<Outcome, { label: string; className: string }> = {
   SENT: {
     label: "Marked Sent",
     className:
       "border-[var(--color-success)]/40 bg-[var(--color-success)]/10 text-[var(--color-success)] hover:bg-[var(--color-success)]/20",
-  },
-  NO_EMAIL_FOUND: {
-    label: "No Email Found",
-    className:
-      "border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-card)]",
   },
   SAVE_FOR_LATER: {
     label: "Save for Later",
@@ -38,14 +35,12 @@ const OUTCOME_CONFIG: Record<Outcome, { label: string; className: string }> = {
 
 const OUTCOME_SHORTCUT_KEYS: Record<string, Outcome> = {
   "1": "SENT",
-  "2": "NO_EMAIL_FOUND",
-  "3": "SAVE_FOR_LATER",
+  "2": "SAVE_FOR_LATER",
 };
 
 const OUTCOME_KEY_LABEL: Record<Outcome, string> = {
   SENT: "1",
-  NO_EMAIL_FOUND: "2",
-  SAVE_FOR_LATER: "3",
+  SAVE_FOR_LATER: "2",
 };
 
 // What actually changed as a side effect of logging an outcome — enough
@@ -74,8 +69,6 @@ async function recordOutcome(
     return { messageId: draftedMessageId };
   }
 
-  // NO_EMAIL_FOUND has nothing to persist — there's no record of "we
-  // didn't email this one", only of the actions that did something.
   return {};
 }
 
@@ -110,7 +103,6 @@ export function ColdEmailingMode({
   const [error, setError] = useState<string | null>(null);
   const [stats, setStats] = useState<Record<Outcome, number>>({
     SENT: 0,
-    NO_EMAIL_FOUND: 0,
     SAVE_FOR_LATER: 0,
   });
   const [actions, setActions] = useState<ActionRecord[]>([]);
@@ -120,8 +112,6 @@ export function ColdEmailingMode({
   // Session-only state, same reasoning as ColdCallingMode's
   // generatedScripts: layered over the Company row passed in rather than
   // waiting on a full page refetch.
-  const [foundEmails, setFoundEmails] = useState<Record<string, string | null>>({});
-  const [isFindingEmail, setIsFindingEmail] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, OutreachMessage>>({});
   const [openDraftId, setOpenDraftId] = useState<string | null>(null);
   const [isDrafting, setIsDrafting] = useState(false);
@@ -139,27 +129,8 @@ export function ColdEmailingMode({
     setIndex(Math.max(0, nextIndex));
   }
 
-  function getEmail(c: Company): string | null {
-    return c.id in foundEmails ? foundEmails[c.id]! : c.contactEmail;
-  }
-
   function getDraft(c: Company): OutreachMessage | null {
     return drafts[c.id] ?? null;
-  }
-
-  async function findEmail(c: Company) {
-    setError(null);
-    setIsFindingEmail(true);
-    try {
-      const res = await fetch(`/api/prospects/${c.id}/find-email`, { method: "POST" });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Couldn't look up an email right now.");
-      setFoundEmails((prev) => ({ ...prev, [c.id]: body.company.contactEmail }));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't look up an email right now.");
-    } finally {
-      setIsFindingEmail(false);
-    }
   }
 
   async function draftEmail(c: Company) {
@@ -251,7 +222,7 @@ export function ColdEmailingMode({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose, done, isSubmitting, index, company]);
 
-  const totalActioned = stats.SENT + stats.NO_EMAIL_FOUND + stats.SAVE_FOR_LATER;
+  const totalActioned = stats.SENT + stats.SAVE_FOR_LATER;
   const hasDraftForCurrent = company ? getDraft(company) !== null : false;
 
   return createPortal(
@@ -300,7 +271,7 @@ export function ColdEmailingMode({
             <h2 className="text-2xl font-light text-[var(--color-text-primary)]">
               You emailed through {companies.length} lead{companies.length === 1 ? "" : "s"}.
             </h2>
-            <div className="mt-6 grid grid-cols-3 gap-3 text-left">
+            <div className="mt-6 grid grid-cols-2 gap-3 text-left">
               {(Object.keys(OUTCOME_CONFIG) as Outcome[]).map((outcome) => (
                 <div
                   key={outcome}
@@ -385,43 +356,20 @@ export function ColdEmailingMode({
 
                     <div className="mt-6 border-t border-[var(--color-border)] pt-6">
                       <div className="flex flex-wrap items-center justify-center gap-3">
-                        {getEmail(company) ? (
-                          <>
-                            <a
-                              href={`mailto:${getEmail(company)}`}
-                              className="text-lg font-light text-[var(--color-accent-text)] hover:underline"
-                            >
-                              {getEmail(company)}
-                            </a>
-                            <button
-                              type="button"
-                              onClick={() => copyToClipboard(getEmail(company)!, "email")}
-                              className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
-                            >
-                              {copied === "email" ? "Copied ✓" : "Copy"}
-                            </button>
-                          </>
-                        ) : company.website ? (
-                          <button
-                            type="button"
-                            onClick={() => findEmail(company)}
-                            disabled={isFindingEmail}
-                            className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] disabled:pointer-events-none disabled:opacity-50"
-                          >
-                            {isFindingEmail ? "Looking…" : "Find email"}
-                          </button>
-                        ) : (
-                          <p className="text-sm text-[var(--color-text-muted)]">
-                            No website on file to look up an email from
-                          </p>
-                        )}
+                        <a
+                          href={`mailto:${company.contactEmail}`}
+                          className="text-lg font-light text-[var(--color-accent-text)] hover:underline"
+                        >
+                          {company.contactEmail}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(company.contactEmail!, "email")}
+                          className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                        >
+                          {copied === "email" ? "Copied ✓" : "Copy"}
+                        </button>
                       </div>
-
-                      {getEmail(company) === null && company.id in foundEmails && (
-                        <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-                          No email found on their website.
-                        </p>
-                      )}
 
                       <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
                         {getDraft(company) ? (
