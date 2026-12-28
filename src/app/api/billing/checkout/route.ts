@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
-import { getCurrentOrganization } from "@/lib/org";
+import { getCurrentOrganization, getMembershipFor } from "@/lib/org";
+import { canManageBilling } from "@/lib/teams/permissions";
 import { createPolarCheckoutUrl, isPolarCheckoutConfigured } from "@/lib/billing/polar-checkout";
 import { createPaystackCheckoutUrl, isPaystackCheckoutConfigured } from "@/lib/billing/paystack-checkout";
 import { createDodoCheckoutUrl, isDodoCheckoutConfigured } from "@/lib/billing/dodo-checkout";
@@ -38,6 +39,14 @@ export async function POST(request: NextRequest) {
   const organization = await getCurrentOrganization(session.user.id);
   if (!organization) {
     return NextResponse.json({ error: "No workspace found for this account." }, { status: 404 });
+  }
+
+  const membership = await getMembershipFor(session.user.id, organization.id);
+  if (!membership || !canManageBilling(membership.role)) {
+    return NextResponse.json(
+      { error: "Only workspace owners and admins can manage billing." },
+      { status: 403 },
+    );
   }
 
   const parsed = await parseJsonBody(request, checkoutSchema);

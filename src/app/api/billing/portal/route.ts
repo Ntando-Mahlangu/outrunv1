@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
-import { getCurrentOrganization } from "@/lib/org";
+import { getCurrentOrganization, getMembershipFor } from "@/lib/org";
+import { canManageBilling } from "@/lib/teams/permissions";
 import { getPaymentProvider } from "@/lib/billing/provider";
 import { captureError } from "@/lib/observability";
 
@@ -15,6 +16,14 @@ export async function POST() {
     return NextResponse.json(
       { error: "No active subscription to manage." },
       { status: 404 },
+    );
+  }
+
+  const membership = await getMembershipFor(session.user.id, organization.id);
+  if (!membership || !canManageBilling(membership.role)) {
+    return NextResponse.json(
+      { error: "Only workspace owners and admins can manage billing." },
+      { status: 403 },
     );
   }
 
