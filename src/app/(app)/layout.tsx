@@ -14,6 +14,7 @@ import { GlobalChatWidget } from "@/components/growth-partner/global-chat-widget
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { GenerativeLattice } from "@/components/motion/backgrounds";
 import { getRecentChatHistory } from "@/lib/growth-partner/chat";
 
@@ -79,10 +80,13 @@ export default async function DashboardLayout({
           <MobileNav />
           <Logo />
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {organization && <GlobalSearch />}
           {organization && organization.planTier !== "UNLIMITED" && (
-            <Link href="/billing/plans" className={buttonVariants({ size: "sm" })}>
+            <Link
+              href="/billing/plans"
+              className={cn(buttonVariants({ size: "sm" }), "px-3 sm:px-4")}
+            >
               Upgrade
             </Link>
           )}
@@ -95,7 +99,7 @@ export default async function DashboardLayout({
           {organization && <NotificationBell />}
           {organization && <GlobalChatWidget initialMessages={chatHistory} />}
           <ThemeToggle />
-          <span className="text-sm text-[var(--color-text-secondary)]">
+          <span className="hidden text-sm text-[var(--color-text-secondary)] sm:inline">
             {session.user.name}
           </span>
         </div>

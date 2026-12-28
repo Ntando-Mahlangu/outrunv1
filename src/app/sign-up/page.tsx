@@ -91,6 +91,28 @@ export default function SignUpPage() {
     await authClient.signIn.oauth2({ providerId: "microsoft", callbackURL: "/welcome" });
   }
 
+  const termsCheckbox = (
+    <label className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
+      <input
+        type="checkbox"
+        checked={agreedToTerms}
+        onChange={(e) => setAgreedToTerms(e.target.checked)}
+        className="mt-0.5 size-3.5 shrink-0 accent-[var(--color-accent)]"
+      />
+      <span>
+        I agree to the{" "}
+        <Link href="/terms" target="_blank" className="text-[var(--color-accent-text)] underline">
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" target="_blank" className="text-[var(--color-accent-text)] underline">
+          Privacy Policy
+        </Link>
+        .
+      </span>
+    </label>
+  );
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg-primary)] px-4 py-16">
       <Card className="w-full max-w-md animate-fade-in">
@@ -99,28 +121,11 @@ export default function SignUpPage() {
           <CardDescription>It only takes a few minutes.</CardDescription>
         </CardHeader>
 
-        <label className="mb-4 flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-          <input
-            type="checkbox"
-            checked={agreedToTerms}
-            onChange={(e) => setAgreedToTerms(e.target.checked)}
-            className="mt-0.5 size-3.5 shrink-0 accent-[var(--color-accent)]"
-          />
-          <span>
-            I agree to the{" "}
-            <Link href="/terms" target="_blank" className="text-[var(--color-accent-text)] underline">
-              Terms of Service
-            </Link>{" "}
-            and{" "}
-            <Link href="/privacy" target="_blank" className="text-[var(--color-accent-text)] underline">
-              Privacy Policy
-            </Link>
-            .
-          </span>
-        </label>
-
         {useMagicLink ? (
-          <MagicLinkPanel initialEmail={email} disabled={!agreedToTerms} />
+          <div className="space-y-4">
+            {termsCheckbox}
+            <MagicLinkPanel initialEmail={email} disabled={!agreedToTerms} />
+          </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormError message={error} />
@@ -171,6 +176,8 @@ export default function SignUpPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+
+            {termsCheckbox}
 
             {turnstileConfigured && <TurnstileWidget onToken={setTurnstileToken} />}
 
