@@ -92,7 +92,7 @@ const optionsJsonSchema = {
 
 export const CONTENT_TYPE_SCHEMA: Record<
   SEOContentType,
-  { schema: z.ZodType; jsonSchema: Record<string, unknown> }
+  { schema: z.ZodType<SEOContentData>; jsonSchema: Record<string, unknown> }
 > = {
   BLOG_POST: { schema: longFormSchema, jsonSchema: longFormJsonSchema },
   LANDING_PAGE: { schema: longFormSchema, jsonSchema: longFormJsonSchema },
