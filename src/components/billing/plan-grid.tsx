@@ -47,6 +47,11 @@ export function PlanGrid({
             <div className="mt-6">
               {isCurrent ? (
                 <Badge tone="accent">Current plan</Badge>
+              ) : tier === "FREE" ? (
+                // Free's creemProductId (if set) exists only for sign-up
+                // tracking (src/app/welcome/page.tsx) — nobody "upgrades" or
+                // "downgrades" to Free through a checkout button here.
+                null
               ) : activeProvider === "creem" && plan.creemProductId ? (
                 <HostedCheckoutButton planTier={tier} planName={plan.name} />
               ) : activeProvider === "dodo" && plan.dodoProductId ? (
@@ -61,7 +66,8 @@ export function PlanGrid({
                   organizationId={organizationId}
                   planName={plan.name}
                 />
-              ) : tier !== "FREE" ? (
+              ) : (
+                // tier is never "FREE" here — that's excluded above.
                 <p className="text-xs text-[var(--color-text-muted)]">
                   {plan.paddlePriceId ||
                   plan.polarProductId ||
@@ -71,7 +77,7 @@ export function PlanGrid({
                     ? "Upgrades open here once billing is configured."
                     : "Not sold yet — coming soon."}
                 </p>
-              ) : null}
+              )}
             </div>
           </Card>
         );

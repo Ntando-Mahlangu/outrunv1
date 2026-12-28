@@ -184,6 +184,17 @@ model Organization {
   // paid orgs until their first webhook lands.
   currentPeriodStart DateTime?
 
+  // Free-plan sign-up tracking only — a $0 Creem product with no real
+  // transaction, set once right after sign-up (src/app/welcome/page.tsx)
+  // so the count of free accounts shows up in Creem's own dashboard
+  // without requiring a separate analytics pipeline. Deliberately NOT
+  // paddleCustomerId: that field means "has a real paid subscription",
+  // and billing/portal route.ts gates the customer-portal link on it
+  // being set — reusing it here would wrongly show paid-billing UI to
+  // every Free org. Null for every organization that existed before this
+  // field shipped; never backfilled.
+  creemFreeCheckoutAt DateTime?
+
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?

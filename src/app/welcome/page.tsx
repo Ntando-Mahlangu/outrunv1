@@ -8,6 +8,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { SignupConversion } from "@/components/analytics/signup-conversion";
 import { TermsAcceptanceRecorder } from "@/components/legal/terms-acceptance-recorder";
+import { getActiveBillingProviderName } from "@/lib/billing/provider";
+import { createCreemCheckoutUrl } from "@/lib/billing/creem-checkout";
+import { PLANS } from "@/lib/billing/plans";
+import { captureError } from "@/lib/observability";
 
 export default async function WelcomePage() {
   const session = await getCurrentSession();
@@ -20,6 +24,41 @@ export default async function WelcomePage() {
     },
     orderBy: { createdAt: "asc" },
   });
+
+  // Free-plan sign-up tracking (docs: see Organization.creemFreeCheckoutAt)
+  // — only for a genuinely new org that hasn't finished onboarding yet, so
+  // a returning user who bookmarks /welcome mid-onboarding isn't bounced
+  // through checkout again, and an org from before this feature shipped
+  // (which already has a businessProfile) is never retroactively sent
+  // through it. A $0 product, so there's nothing to reconcile in our own
+  // billing fields either way — this only needs to show up in Creem's own
+  // dashboard, which the checkout alone accomplishes.
+  if (
+    membership &&
+    !membership.organization.businessProfile &&
+    !membership.organization.creemFreeCheckoutAt &&
+    getActiveBillingProviderName() === "creem" &&
+    PLANS.FREE.creemProductId
+  ) {
+    let checkoutUrl: string | null = null;
+    try {
+      checkoutUrl = await createCreemCheckoutUrl(
+        PLANS.FREE.creemProductId,
+        membership.organization.id,
+        "/welcome",
+      );
+      await prisma.organization.update({
+        where: { id: membership.organization.id },
+        data: { creemFreeCheckoutAt: new Date() },
+      });
+    } catch (error) {
+      captureError("billing.free-tier-tracking", error, {
+        organizationId: membership.organization.id,
+      });
+      // Fail open — never let an analytics side-channel block onboarding.
+    }
+    if (checkoutUrl) redirect(checkoutUrl);
+  }
 
   // Whether onboarding is done, not whether it happened to produce a
   // Blueprint — those are separate outcomes since generation runs in the

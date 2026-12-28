@@ -41,7 +41,11 @@ export const PLANS: Record<
     polarProductId: null,
     paystackPlanCode: null,
     dodoProductId: null,
-    creemProductId: null,
+    // Not a real purchase — a $0 product used only so free sign-ups show up
+    // in Creem's own dashboard (src/app/welcome/page.tsx). Every other
+    // tier's product ID gates a real checkout button; this one never does
+    // (planGrid never renders a Free-tier checkout button — see plan-grid.tsx).
+    creemProductId: process.env.CREEM_FREE_PRODUCT_ID ?? null,
   },
   STARTER: {
     name: "Starter",

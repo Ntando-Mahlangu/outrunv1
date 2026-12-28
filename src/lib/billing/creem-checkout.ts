@@ -31,12 +31,20 @@ export function isCreemCheckoutConfigured(): boolean {
  * `metadata` (Creem has no first-class "external customer ID" slot to pass
  * in at checkout time) and is read back out of the same field in
  * creem-provider.ts's verifyWebhook.
+ *
+ * successPath defaults to the real paid-checkout return page; the
+ * sign-up-tracking flow (src/app/welcome/page.tsx) passes "/welcome"
+ * instead since there's no real purchase to land back on /billing for.
  */
-export async function createCreemCheckoutUrl(productId: string, organizationId: string): Promise<string> {
+export async function createCreemCheckoutUrl(
+  productId: string,
+  organizationId: string,
+  successPath = "/billing?checkout=success",
+): Promise<string> {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const checkout = await getClient().checkouts.create({
     productId,
-    successUrl: `${appUrl}/billing?checkout=success`,
+    successUrl: `${appUrl}${successPath}`,
     metadata: { organizationId },
   });
   if (!checkout.checkoutUrl) {
