@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { Reveal } from "@/components/motion/reveal";
 import { ConcentricRings } from "@/components/motion/backgrounds";
@@ -318,10 +320,17 @@ export function WowDemo() {
                 </span>
               </div>
 
+              <Link
+                href="/sign-up"
+                className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full justify-center")}
+              >
+                Start Now
+              </Link>
+
               <button
                 type="button"
                 onClick={replay}
-                className="mx-auto mt-6 block text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]"
+                className="mx-auto mt-4 block text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]"
               >
                 Replay
               </button>

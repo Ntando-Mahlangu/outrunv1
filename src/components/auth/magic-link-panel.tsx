@@ -70,7 +70,7 @@ export function MagicLinkPanel({
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="magic-link-email">Business email</Label>
+        <Label htmlFor="magic-link-email">Email address</Label>
         <Input
           id="magic-link-email"
           type="email"
