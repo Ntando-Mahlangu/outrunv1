@@ -179,11 +179,11 @@ async function GlanceTilesRow({
       <GlanceTile
         href="/goals"
         icon="dollar"
-        label="Pipeline Value"
+        label="Pipeline Value (est.)"
         value={snapshot.pipelineValue ? <CountUp value={snapshot.pipelineValue.estimate} prefix="$" /> : "$0.00"}
         note={
           snapshot.pipelineValue
-            ? `${snapshot.pipelineValue.qualifiedCount} qualified lead${snapshot.pipelineValue.qualifiedCount === 1 ? "" : "s"}`
+            ? `Estimate: ${snapshot.pipelineValue.qualifiedCount} qualified lead${snapshot.pipelineValue.qualifiedCount === 1 ? "" : "s"} × avg deal size — not guaranteed`
             : "Needs average deal size"
         }
       />
