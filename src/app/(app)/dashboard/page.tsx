@@ -61,6 +61,26 @@ function quickActions(hasBlueprint: boolean): { href: string; label: string; ico
   ];
 }
 
+function GrowthScoreCard({ score }: { score: number | null }) {
+  return (
+    <Card interactive flat className="flex flex-col items-center justify-center">
+      {score != null ? (
+        <ScoreGauge score={score} label="Growth Score" />
+      ) : (
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex size-44 items-center justify-center rounded-full border-2 border-dashed border-[var(--color-border)]">
+            <span className="px-4 text-sm text-[var(--color-text-muted)]">Not yet calculated</span>
+          </div>
+          <p className="text-sm font-medium text-[var(--color-text-secondary)]">Growth Score</p>
+          <Link href="/blueprint" className="text-xs text-[var(--color-accent-text)] hover:underline">
+            Generate your Growth Blueprint →
+          </Link>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function CardSkeleton({ title, lines = 3 }: { title: string; lines?: number }) {
   return (
     <Card flat>
@@ -464,12 +484,13 @@ export default async function DashboardPage() {
         </RevealItem>
 
         {!blueprint && (
-          <RevealItem>
+          <RevealItem className="grid gap-6 lg:grid-cols-[1fr_auto]">
             <BlueprintPending
               hasInFlightJob={Boolean(inFlightJob)}
               lastFailedError={lastFailedJob?.errorMessage}
               flat
             />
+            <GrowthScoreCard score={null} />
           </RevealItem>
         )}
 
@@ -614,25 +635,11 @@ export default async function DashboardPage() {
             category-by-category Business Health breakdown, and the
             Campaign Overview list, are real, already-shipped features
             that reference doesn't happen to show — kept here, just
-            below the matched view, rather than deleted. */}
-        <RevealItem className="grid gap-6 lg:grid-cols-[auto_1fr]">
-          <Card interactive flat className="flex flex-col items-center justify-center">
-            {blueprint ? (
-              <ScoreGauge score={blueprint.growthScore} label="Growth Score" />
-            ) : (
-              <div className="flex flex-col items-center gap-3 text-center">
-                <div className="flex size-44 items-center justify-center rounded-full border-2 border-dashed border-[var(--color-border)]">
-                  <span className="px-4 text-sm text-[var(--color-text-muted)]">
-                    Not yet calculated
-                  </span>
-                </div>
-                <p className="text-sm font-medium text-[var(--color-text-secondary)]">Growth Score</p>
-                <Link href="/blueprint" className="text-xs text-[var(--color-accent-text)] hover:underline">
-                  Generate your Growth Blueprint →
-                </Link>
-              </div>
-            )}
-          </Card>
+            below the matched view, rather than deleted. Pre-blueprint,
+            Growth Score already renders next to the Blueprint Pending
+            card above, so it isn't repeated here. */}
+        <RevealItem className={cn(blueprint && "grid gap-6 lg:grid-cols-[auto_1fr]")}>
+          {blueprint && <GrowthScoreCard score={blueprint.growthScore} />}
 
           <Card interactive flat>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
