@@ -38,7 +38,7 @@ function bodyFor(notification: BillingNotification, organizationName: string): s
     case "canceled":
       return `Your subscription for ${organizationName} has been canceled — no hard feelings, and the workspace is now on the Free plan.
 
-What happens next: nothing is deleted. Your data stays exactly as it is, you keep Free-plan access, and paid features simply pause. You can export everything — Growth Blueprints, prospects, campaigns, and more — any time from Settings > Team > Export Your Data.
+What happens next: nothing is deleted. Your data stays exactly as it is, you keep Free-plan access, and paid features simply pause. You can export everything — Execution Plans, prospects, campaigns, and more — any time from Settings > Team > Export Your Data.
 
 Whenever you're ready, reactivating takes one click: just pick a plan again from the Billing page.
 

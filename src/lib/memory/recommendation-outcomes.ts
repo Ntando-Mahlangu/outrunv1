@@ -45,7 +45,7 @@ export async function getPriorRecommendationOutcomes(organizationId: string): Pr
     const pending = tasks.filter((t) => t.status === "PENDING");
 
     lines.push(
-      `Of ${tasks.length} recommendation${tasks.length === 1 ? "" : "s"} turned into tasks from previous Blueprints: ${completed.length} completed, ${dismissed.length} dismissed, ${pending.length} still pending.`,
+      `Of ${tasks.length} recommendation${tasks.length === 1 ? "" : "s"} turned into tasks from previous Execution Plans: ${completed.length} completed, ${dismissed.length} dismissed, ${pending.length} still pending.`,
     );
     if (completed.length > 0) {
       const withNotes = completed.filter((t) => t.completionNotes?.trim());

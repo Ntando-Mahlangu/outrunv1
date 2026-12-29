@@ -72,7 +72,7 @@ export function BlueprintView({
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="animate-fade-in text-center">
         <h1 className="text-3xl font-light tracking-tight text-[var(--color-text-primary)]">
-          Growth Blueprint
+          Execution Plan
         </h1>
         <p className="mt-2 text-sm text-[var(--color-text-muted)]">
           {organizationName} · Version {blueprint.version}

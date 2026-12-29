@@ -41,7 +41,7 @@ describe("analyzeLocalSeoSignals", () => {
     });
     expect(result.applicable).toBe(true);
     expect(result.findings).toContain(
-      'Your website doesn\'t mention "Austin" anywhere — the location your last Growth Blueprint inferred you target.',
+      'Your website doesn\'t mention "Austin" anywhere — the location your last Execution Plan inferred you target.',
     );
   });
 
@@ -52,7 +52,7 @@ describe("analyzeLocalSeoSignals", () => {
       signals: [signals({ bodyTextLower: "proudly serving austin since 2010" })],
     });
     expect(result.findings).toContain(
-      'Your website does mention "Austin" — the location your last Growth Blueprint inferred you target.',
+      'Your website does mention "Austin" — the location your last Execution Plan inferred you target.',
     );
   });
 

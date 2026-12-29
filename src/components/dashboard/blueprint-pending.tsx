@@ -84,7 +84,7 @@ export function BlueprintPending({
       <Card interactive flat={flat} className="animate-fade-in text-center">
         <div className="mx-auto mb-6 size-10 animate-pulse rounded-full bg-[var(--color-accent)]" />
         <p className="text-lg font-light text-[var(--color-text-primary)]">
-          Building your Growth Blueprint…
+          Building your Execution Plan…
         </p>
         <p className="mt-3 text-sm text-[var(--color-text-muted)]">
           This usually takes 1–3 minutes. Feel free to explore Outrun in the meantime — we&apos;ll
@@ -99,14 +99,14 @@ export function BlueprintPending({
       <GenerativeLattice className="opacity-40" />
       <div className="relative space-y-4">
         <p className="text-lg font-light text-[var(--color-text-primary)]">
-          Your Growth Blueprint isn&apos;t ready yet.
+          Your Execution Plan isn&apos;t ready yet.
         </p>
         <p className="text-sm text-[var(--color-text-secondary)]">
           Generate it to unlock your Dashboard, Growth Score, and AI Opportunities.
         </p>
         <FormError message={startError ?? lastFailedError ?? null} />
         <Button onClick={start} disabled={isStarting}>
-          {isStarting ? "Starting…" : "Generate Growth Blueprint →"}
+          {isStarting ? "Starting…" : "Generate Execution Plan →"}
         </Button>
       </div>
     </Card>

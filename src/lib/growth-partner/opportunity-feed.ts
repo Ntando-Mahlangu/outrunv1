@@ -43,7 +43,7 @@ export async function getOpportunityFeed(organizationId: string): Promise<Opport
     opportunities.forEach((o, i) => {
       items.push({
         id: `blueprint-${blueprint.version}-${i}`,
-        source: "Growth Blueprint",
+        source: "Execution Plan",
         title: o.title,
         description: o.description,
         estimatedImpact: o.estimatedImpact,

@@ -83,7 +83,7 @@ export default async function WelcomePage() {
           <CardTitle>Welcome, {firstName}.</CardTitle>
           <CardDescription>
             Today we&apos;re going to learn about your business and build your
-            first AI Growth Blueprint. This usually takes less than five
+            first AI Execution Plan. This usually takes less than five
             minutes.
           </CardDescription>
         </CardHeader>

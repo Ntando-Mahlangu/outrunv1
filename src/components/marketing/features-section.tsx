@@ -5,7 +5,7 @@ import { SplitHeading } from "@/components/motion/split-heading";
 
 const FEATURES = [
   {
-    title: "AI Growth Blueprint",
+    title: "AI Execution Plan",
     body: "Understand exactly how your business should grow — a scored, evidence-based strategy, not generic advice.",
   },
   {

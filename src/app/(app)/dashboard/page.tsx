@@ -54,7 +54,7 @@ function quickActions(
     { href: "/growth-partner/reviews", label: "Run Weekly Review", icon: "clock", tone: "success" },
     {
       href: "/blueprint",
-      label: hasBlueprint ? "Update Growth Blueprint" : "Generate Growth Blueprint",
+      label: hasBlueprint ? "Update Execution Plan" : "Generate Execution Plan",
       icon: "gauge",
       tone: "blue",
     },
@@ -72,7 +72,7 @@ function GrowthScorePendingCard() {
         </div>
         <p className="text-sm font-medium text-[var(--color-text-secondary)]">Growth Score</p>
         <Link href="/blueprint" className="text-xs text-[var(--color-accent-text)] hover:underline">
-          Generate your Growth Blueprint →
+          Generate your Execution Plan →
         </Link>
       </div>
     </Card>
@@ -276,7 +276,7 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
           </p>
           {goalsTasksSummary.tasks.total === 0 ? (
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-              No tasks yet — they&apos;re generated from your Growth Blueprint.
+              No tasks yet — they&apos;re generated from your Execution Plan.
             </p>
           ) : goalsTasksSummary.tasks.next ? (
             <div className="mt-2 flex items-center justify-between gap-2 text-sm">
@@ -702,7 +702,7 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <p className="text-sm text-[var(--color-text-muted)]">
-                Generate your Growth Blueprint to see a category-by-category health breakdown here.
+                Generate your Execution Plan to see a category-by-category health breakdown here.
               </p>
             )}
           </Card>

@@ -43,8 +43,8 @@ export function analyzeLocalSeoSignals(input: {
     const mentioned = input.signals.some((s) => s.bodyTextLower.includes(inferredLocation.toLowerCase()));
     findings.push(
       mentioned
-        ? `Your website does mention "${inferredLocation}" — the location your last Growth Blueprint inferred you target.`
-        : `Your website doesn't mention "${inferredLocation}" anywhere — the location your last Growth Blueprint inferred you target.`,
+        ? `Your website does mention "${inferredLocation}" — the location your last Execution Plan inferred you target.`
+        : `Your website doesn't mention "${inferredLocation}" anywhere — the location your last Execution Plan inferred you target.`,
     );
   }
 

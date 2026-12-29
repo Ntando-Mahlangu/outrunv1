@@ -31,7 +31,7 @@ export const PLANS: Record<
     name: "Free",
     priceLabel: "$0",
     features: [
-      "1 Growth Blueprint",
+      "1 Execution Plan",
       "10 company searches",
       "5 AI company reports",
       "5 outreach generations",
@@ -51,12 +51,12 @@ export const PLANS: Record<
     name: "Starter",
     priceLabel: "$60/month",
     features: [
-      "Unlimited Growth Blueprints",
+      "Unlimited Execution Plans",
       "250 company searches",
       "250 AI company reports",
       "500 AI outreach generations",
       "SEO Engine",
-      "Growth Blueprint exports",
+      "Execution Plan exports",
     ],
     paddlePriceId: process.env.NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID ?? null,
     polarProductId: process.env.POLAR_STARTER_PRODUCT_ID ?? null,
@@ -87,7 +87,7 @@ export const PLANS: Record<
     name: "Pro",
     priceLabel: "$499/month",
     features: [
-      "Unlimited Growth Blueprints",
+      "Unlimited Execution Plans",
       "Unlimited prospect searches",
       "Unlimited campaigns and outreach generation",
       "Unlimited saved businesses and workspaces",

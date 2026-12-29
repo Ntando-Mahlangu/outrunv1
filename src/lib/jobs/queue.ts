@@ -59,8 +59,8 @@ async function runHandler(job: Job): Promise<string | null> {
       await createNotification(
         job.organizationId,
         NotificationType.BLUEPRINT_READY,
-        "Growth Blueprint ready",
-        `Version ${blueprint.version} of your Growth Blueprint has finished generating.`,
+        "Execution Plan ready",
+        `Version ${blueprint.version} of your Execution Plan has finished generating.`,
         "/blueprint",
       );
 

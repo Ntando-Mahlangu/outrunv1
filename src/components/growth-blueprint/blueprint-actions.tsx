@@ -116,7 +116,7 @@ export function BlueprintActions({
           onClick={regenerate}
           disabled={isRegenerating}
         >
-          {isRegenerating ? "Regenerating…" : "Regenerate Blueprint"}
+          {isRegenerating ? "Regenerating…" : "Regenerate Execution Plan"}
         </Button>
       </div>
 

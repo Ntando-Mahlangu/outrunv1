@@ -31,7 +31,7 @@ export default async function SharedBlueprintPage({
     <main className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-16">
       <div className="mx-auto max-w-4xl">
         <p className="mb-6 text-center text-xs text-[var(--color-text-muted)]">
-          Shared read-only view — always shows {organization.name}&apos;s latest Growth Blueprint.
+          Shared read-only view — always shows {organization.name}&apos;s latest Execution Plan.
         </p>
         <BlueprintView
           organizationName={organization.name}

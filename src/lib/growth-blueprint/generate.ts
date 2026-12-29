@@ -14,7 +14,7 @@ import {
   type GrowthBlueprintData,
 } from "./schema";
 
-const SYSTEM_PROMPT = `You are Outrun's Growth Blueprint engine — an AI growth consultant, not a
+const SYSTEM_PROMPT = `You are Outrun's Execution Plan engine — an AI growth consultant, not a
 generic business-advice chatbot. You are analyzing one specific business
 from the onboarding answers and (optionally) website notes given to you.
 
@@ -104,14 +104,14 @@ function buildUserMessage(input: {
     lines.join("\n"),
     "",
     input.priorRecommendationOutcomes
-      ? `What happened after previous Blueprints: ${input.priorRecommendationOutcomes}`
-      : "This is this business's first Growth Blueprint — there is no recommendation history yet.",
+      ? `What happened after previous Execution Plans: ${input.priorRecommendationOutcomes}`
+      : "This is this business's first Execution Plan — there is no recommendation history yet.",
     "",
     websiteSection
       ? `Website signals actually crawled from the site above:\n${websiteSection}`
       : "No website could be crawled — set websiteAnalysis to null.",
     "",
-    "Produce a complete Growth Blueprint from this information alone.",
+    "Produce a complete Execution Plan from this information alone.",
   ].join("\n");
 }
 
@@ -124,7 +124,7 @@ export async function generateGrowthBlueprint(organizationId: string) {
   const profile = organization.businessProfile;
   if (!profile) {
     throw new UserFacingError(
-      "Cannot generate a Growth Blueprint before Business Discovery is complete.",
+      "Cannot generate an Execution Plan before Business Discovery is complete.",
     );
   }
 
@@ -233,7 +233,7 @@ export async function generateGrowthBlueprint(organizationId: string) {
   await logEvent(
     organizationId,
     EventType.BLUEPRINT_GENERATED,
-    `Growth Blueprint v${nextVersion} generated — score ${data.growthScore}/100.`,
+    `Execution Plan v${nextVersion} generated — score ${data.growthScore}/100.`,
   );
 
   revalidateTag(growthBlueprintTag(organizationId), "max");

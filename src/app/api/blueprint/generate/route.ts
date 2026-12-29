@@ -12,7 +12,7 @@ import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { captureError } from "@/lib/observability";
 
 const GENERIC_ERROR =
-  "We couldn't start building your Growth Blueprint right now. Please try again in a moment.";
+  "We couldn't start building your Execution Plan right now. Please try again in a moment.";
 
 // The actual generation runs in `after()`, which on Vercel counts against
 // this same invocation's execution budget — raise it so a slow AI call

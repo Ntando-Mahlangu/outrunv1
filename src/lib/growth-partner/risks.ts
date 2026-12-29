@@ -45,9 +45,9 @@ export async function getRisksAndOpportunities(organizationId: string): Promise<
   if (!context.blueprint) {
     signals.push({
       severity: "High",
-      title: "No Growth Blueprint yet",
+      title: "No Execution Plan yet",
       reason: "There's no scored, evidence-based growth strategy guiding what to do next.",
-      recommendation: "Generate your Growth Blueprint.",
+      recommendation: "Generate your Execution Plan.",
       urgency: "Now",
     });
     return signals;
@@ -59,9 +59,9 @@ export async function getRisksAndOpportunities(organizationId: string): Promise<
   if (daysSinceBlueprint > STALE_BLUEPRINT_DAYS) {
     signals.push({
       severity: "Medium",
-      title: "Growth Blueprint is out of date",
+      title: "Execution Plan is out of date",
       reason: `Last generated ${daysSinceBlueprint} days ago — your business has likely changed since then.`,
-      recommendation: "Regenerate your Growth Blueprint to get an up-to-date strategy.",
+      recommendation: "Regenerate your Execution Plan to get an up-to-date strategy.",
       urgency: "This Week",
     });
   }

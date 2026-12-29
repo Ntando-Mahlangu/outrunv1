@@ -44,7 +44,7 @@ export function buildBlueprintPdfDocument(organizationName: string, blueprint: G
     <Document>
       <Page size="A4" style={styles.page}>
         <Text style={styles.title}>{organizationName}</Text>
-        <Text style={styles.subtitle}>Growth Blueprint · Version {blueprint.version}</Text>
+        <Text style={styles.subtitle}>Execution Plan · Version {blueprint.version}</Text>
 
         <Text style={styles.score}>{blueprint.growthScore}/100</Text>
         <Text style={styles.paragraph}>{blueprint.executiveSummary}</Text>

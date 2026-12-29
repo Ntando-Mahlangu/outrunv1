@@ -24,7 +24,7 @@ export function FinalCta() {
         />
         <Reveal delay={0.1}>
           <p className="mt-4 text-[var(--color-text-secondary)]">
-            Let Outrun build your first Growth Blueprint today.
+            Let Outrun build your first Execution Plan today.
           </p>
           <div className="mt-8">
             <Magnetic className="inline-block">

@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     step: "3",
-    title: "Receive your Growth Blueprint.",
+    title: "Receive your Execution Plan.",
     body: "Strengths, weaknesses, a ranked opportunity list, and a Today/Week/Month/Quarter roadmap.",
   },
   {

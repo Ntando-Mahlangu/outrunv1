@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   }
   if (!isFeatureEnabled(organization.planTier, FEATURE_FLAGS.GROWTH_BLUEPRINT_EXPORT, organization.id)) {
     return NextResponse.json(
-      { error: "Exporting your Growth Blueprint is available on the Starter plan and above." },
+      { error: "Exporting your Execution Plan is available on the Starter plan and above." },
       { status: 403 },
     );
   }
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     orderBy: { version: "desc" },
   });
   if (!blueprint) {
-    return NextResponse.json({ error: "No Growth Blueprint found to export." }, { status: 404 });
+    return NextResponse.json({ error: "No Execution Plan found to export." }, { status: 404 });
   }
 
   const filenameBase = `${organization.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-blueprint-v${blueprint.version}`;

@@ -4,7 +4,7 @@ import type { EventType } from "@prisma/client";
 // and the dashboard's Recent Activity widget so both ever display the
 // same label for the same event type.
 export const EVENT_LABELS: Record<EventType, string> = {
-  BLUEPRINT_GENERATED: "Growth Blueprint",
+  BLUEPRINT_GENERATED: "Execution Plan",
   COMPANY_SEARCHED: "Search",
   COMPANY_RESEARCHED: "Research",
   OUTREACH_GENERATED: "Outreach",

@@ -78,10 +78,10 @@ async function buildPeriodSummary(organizationId: string, periodStart: Date, per
     );
   } else if (blueprintAtEnd) {
     lines.push(
-      `Current Growth Score: ${blueprintAtEnd.growthScore} (no earlier Blueprint exists to compare against).`,
+      `Current Growth Score: ${blueprintAtEnd.growthScore} (no earlier Execution Plan exists to compare against).`,
     );
   } else {
-    lines.push("No Growth Blueprint exists yet.");
+    lines.push("No Execution Plan exists yet.");
   }
 
   lines.push(

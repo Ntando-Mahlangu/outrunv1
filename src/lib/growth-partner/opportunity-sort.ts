@@ -9,7 +9,7 @@ import type { ImpactLevel } from "@/components/ui/badge";
 // the function that uses it.
 export type OpportunityFeedItem = {
   id: string;
-  source: "Growth Blueprint" | "SEO Analysis";
+  source: "Execution Plan" | "SEO Analysis";
   title: string;
   description: string;
   estimatedImpact: ImpactLevel | null;

@@ -95,7 +95,7 @@ const ICONS: Record<string, () => ReactNode> = {
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: "dashboard", tone: "blue" },
   { href: "/opportunities", label: "Opportunities", icon: "opportunities", tone: "warning" },
-  { href: "/blueprint", label: "Growth Blueprint", icon: "blueprint", tone: "violet" },
+  { href: "/blueprint", label: "Execution Plan", icon: "blueprint", tone: "violet" },
   { href: "/tasks", label: "Tasks", icon: "tasks", tone: "success" },
   { href: "/goals", label: "Goals", icon: "goals", tone: "blue" },
 ] as const satisfies readonly { href: string; label: string; icon: string; tone: IconTone }[];

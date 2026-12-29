@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           goals.
         </p>
         <p>
-          Content Outrun generates for you: your Growth Blueprint, business
+          Content Outrun generates for you: your Execution Plan, business
           research, and drafted outreach messages (which you review, edit,
           and send yourself).
         </p>
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="How we use it">
         <p>
-          To provide the product: generating your Growth Blueprint, finding
+          To provide the product: generating your Execution Plan, finding
           and scoring businesses to research, and drafting outreach messages
           for you to review and send yourself.
         </p>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
       <LegalSection title="Who we share it with">
         <p>
           Anthropic processes your business information to generate your
-          Growth Blueprint and prospect research.
+          Execution Plan and prospect research.
         </p>
         <p>
           OpenStreetMap is used to search for prospect companies by default

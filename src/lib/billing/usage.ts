@@ -60,7 +60,7 @@ const UPGRADE_MESSAGE: Record<UsageEventType, string> = {
   [UsageEventType.OUTREACH_GENERATION]:
     "You've used all your Free outreach generations. Upgrade to Starter to keep writing outreach.",
   [UsageEventType.BLUEPRINT_GENERATION]:
-    "The Free plan includes one Growth Blueprint. Upgrade to Starter for unlimited Blueprint updates.",
+    "The Free plan includes one Execution Plan. Upgrade to Starter for unlimited Execution Plan updates.",
   [UsageEventType.CALL_SCRIPT_GENERATION]:
     "You've used all your Free call scripts. Upgrade to Starter to keep generating call scripts.",
 };

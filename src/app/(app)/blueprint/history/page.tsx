@@ -22,13 +22,13 @@ export default async function BlueprintHistoryPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
           <Link href="/blueprint" className="text-sm text-[var(--color-accent-text)] hover:underline">
-            ← Back to Growth Blueprint
+            ← Back to Execution Plan
           </Link>
           <h1 className="mt-3 text-2xl font-light tracking-tight text-[var(--color-text-primary)]">
             Version History
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            {organization.name} — every Growth Blueprint version, what changed, and what happened
+            {organization.name} — every Execution Plan version, what changed, and what happened
             in between.
           </p>
         </div>

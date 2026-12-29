@@ -109,7 +109,7 @@ export default async function BlueprintPage({
       <div className="mx-auto max-w-4xl space-y-8">
         {blueprintLimitReached === "1" && (
           <div className="rounded-[var(--radius-md)] border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10 p-4 text-sm text-[var(--color-text-secondary)] print:hidden">
-            Your business info was saved, but the Free plan includes only one Growth Blueprint —
+            Your business info was saved, but the Free plan includes only one Execution Plan —
             here&apos;s the one you already have.{" "}
             <Link href="/billing" className="text-[var(--color-accent-text)] hover:underline">
               Upgrade to Starter

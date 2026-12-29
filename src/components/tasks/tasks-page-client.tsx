@@ -150,7 +150,7 @@ export function TasksPageClient({
         </h2>
         {pending.length === 0 ? (
           <p className="text-sm text-[var(--color-text-muted)]">
-            Nothing pending — generate a Growth Blueprint to get a full list of recommendations.
+            Nothing pending — generate an Execution Plan to get a full list of recommendations.
           </p>
         ) : (
           <ul className="space-y-4">

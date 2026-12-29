@@ -18,7 +18,7 @@ export function blueprintToMarkdown(organizationName: string, blueprint: GrowthB
   const lines: string[] = [];
   const h = (text: string) => lines.push(`## ${text}`, "");
 
-  lines.push(`# ${organizationName} — Growth Blueprint`, `_Version ${blueprint.version}_`, "");
+  lines.push(`# ${organizationName} — Execution Plan`, `_Version ${blueprint.version}_`, "");
 
   h("Growth Score");
   lines.push(`**${blueprint.growthScore}/100**`, "", blueprint.executiveSummary, "");

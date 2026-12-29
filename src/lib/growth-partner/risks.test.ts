@@ -52,7 +52,7 @@ describe("getRisksAndOpportunities (integration)", () => {
     organizationId = org.id;
 
     const [signal] = await getRisksAndOpportunities(organizationId);
-    expect(signal?.title).toBe("No Growth Blueprint yet");
+    expect(signal?.title).toBe("No Execution Plan yet");
     expect(signal?.reason).not.toBe(signal?.recommendation);
     expect(signal?.urgency).toBe("Now");
   });
@@ -65,7 +65,7 @@ describe("getRisksAndOpportunities (integration)", () => {
     });
 
     const signals = await getRisksAndOpportunities(organizationId);
-    const stale = signals.find((s) => s.title === "Growth Blueprint is out of date");
+    const stale = signals.find((s) => s.title === "Execution Plan is out of date");
     expect(stale?.urgency).toBe("This Week");
     expect(stale?.severity).toBe("Medium");
   });

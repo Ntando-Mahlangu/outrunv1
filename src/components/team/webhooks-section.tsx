@@ -111,7 +111,7 @@ export function WebhooksSection({
       <h2 className="mb-1 text-lg font-medium text-[var(--color-text-primary)]">Webhooks</h2>
       <p className="mb-4 text-sm text-[var(--color-text-secondary)]">
         Send a signed HTTP POST to your own URL whenever something happens in Outrun —
-        a campaign finishes, a Growth Blueprint updates, a goal is completed. Verify each
+        a campaign finishes, an Execution Plan updates, a goal is completed. Verify each
         request with the{" "}
         <code className="rounded bg-[var(--color-bg-secondary)] px-1 py-0.5 text-xs">
           X-Outrun-Signature

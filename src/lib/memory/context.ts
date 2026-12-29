@@ -74,7 +74,7 @@ export function formatBusinessContext(context: BusinessContext): string {
   if (context.blueprint) {
     const bottleneck = context.blueprint.biggestBottleneck as GrowthBlueprintData["biggestBottleneck"];
     const opportunities = context.blueprint.opportunities as GrowthBlueprintData["opportunities"];
-    lines.push(`Growth Score: ${context.blueprint.growthScore}/100 (Blueprint v${context.blueprint.version})`);
+    lines.push(`Growth Score: ${context.blueprint.growthScore}/100 (Execution Plan v${context.blueprint.version})`);
     lines.push(`Executive summary: ${context.blueprint.executiveSummary}`);
     lines.push(`Biggest bottleneck: ${bottleneck.title} — ${bottleneck.description}`);
     lines.push(
@@ -84,7 +84,7 @@ export function formatBusinessContext(context: BusinessContext): string {
         .join("; ")}`,
     );
   } else {
-    lines.push("No Growth Blueprint has been generated yet.");
+    lines.push("No Execution Plan has been generated yet.");
   }
 
   lines.push(

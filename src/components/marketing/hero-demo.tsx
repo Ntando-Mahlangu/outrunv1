@@ -66,7 +66,7 @@ function BlueprintScene() {
       </div>
       <div>
         <p className="text-sm font-medium text-[var(--color-text-primary)]">
-          Growth Blueprint ready
+          Execution Plan ready
         </p>
         <p className="text-xs text-[var(--color-text-muted)]">
           Strong foundation, clear next move
@@ -151,7 +151,7 @@ function LaunchScene() {
 
 const SCENES = [
   { path: "/onboarding", eyebrow: "Understanding your business", Scene: OnboardingScene },
-  { path: "/blueprint", eyebrow: "Growth Blueprint generated", Scene: BlueprintScene },
+  { path: "/blueprint", eyebrow: "Execution Plan generated", Scene: BlueprintScene },
   { path: "/prospects", eyebrow: "Best-fit prospects found", Scene: ProspectsScene },
   { path: "/campaigns", eyebrow: "Campaign prepared", Scene: CampaignScene },
   { path: "/growth-partner", eyebrow: "Daily briefing ready", Scene: GrowthPartnerScene },

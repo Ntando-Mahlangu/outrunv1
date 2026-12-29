@@ -67,7 +67,7 @@ export function OpportunityFeedPanel({ items: initialItems }: { items: Opportuni
 
       {sorted.length === 0 ? (
         <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-          Generate a Growth Blueprint or run an SEO analysis to populate your opportunity feed.
+          Generate an Execution Plan or run an SEO analysis to populate your opportunity feed.
         </p>
       ) : (
         <ul className="mt-4 space-y-4">

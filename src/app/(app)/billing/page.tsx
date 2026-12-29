@@ -19,7 +19,7 @@ const USAGE_LABELS: Record<string, string> = {
   COMPANY_SEARCH: "Company searches",
   COMPANY_RESEARCH: "AI company reports",
   OUTREACH_GENERATION: "Outreach generations",
-  BLUEPRINT_GENERATION: "Growth Blueprints",
+  BLUEPRINT_GENERATION: "Execution Plans",
   CALL_SCRIPT_GENERATION: "Call scripts",
 };
 
