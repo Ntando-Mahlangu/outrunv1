@@ -39,7 +39,7 @@ function NavLink({ href, label, pathname }: { href: string; label: string; pathn
     <Link
       href={href}
       className={cn(
-        "block rounded-[var(--radius-md)] px-4 py-2 text-sm transition-colors duration-100",
+        "block rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 py-2 text-sm transition-colors duration-100",
         active
           ? "bg-[var(--color-accent)]/15 text-[var(--color-text-primary)]"
           : "text-[var(--color-text-secondary)] hover:bg-[var(--color-card)] hover:text-[var(--color-text-primary)]",

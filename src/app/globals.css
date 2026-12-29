@@ -66,6 +66,12 @@
      a dimmer shade to stay comfortable as foreground text/links directly
      on the dark surfaces (used in ~42 places), rather than glaring white. */
   --color-accent-text: #d4d4d8;
+  /* A deliberately more visible hairline than --color-border, for the
+     few places (sidebar nav tabs) that should read as defined, outlined
+     controls rather than flat text sitting on the canvas. Kept subtle
+     here since dark mode's restrained look isn't the thing being fixed —
+     see the light theme below for why this token exists at all. */
+  --color-border-strong: rgb(255 255 255 / 16%);
 
   --font-sans: var(--next-font-sans), -apple-system, BlinkMacSystemFont,
     "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -128,10 +134,16 @@
   --shadow-glow: 0 0 40px -16px color-mix(in srgb, var(--color-accent) 12%, transparent);
   --shadow-glow-lg: 0 0 80px -24px color-mix(in srgb, var(--color-accent) 10%, transparent);
 
-  --color-bg-primary: #fafaf8;
+  /* Darkened from the original #fafaf8 — at near-pure-white, the canvas
+     read as glaring rather than calm/premium. This is still unmistakably
+     a light theme, just a soft, warm off-white instead of paper-white. */
+  --color-bg-primary: #eeece5;
   --color-bg-secondary: rgb(255 255 255 / 70%);
   --color-card: rgb(255 255 255 / 92%);
-  --color-border: rgb(0 0 0 / 8%);
+  /* Bumped from 8% to 14% alongside the darker canvas above — hairline
+     borders at 8% had all but disappeared against the brighter old
+     background, which read as flat/cheap rather than crisp. */
+  --color-border: rgb(0 0 0 / 14%);
   --shadow-glass: 0 4px 16px -6px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 0 rgb(255 255 255 / 70%);
   --color-glass-menu: rgb(255 255 255 / 96%);
@@ -145,6 +157,10 @@
   --color-accent: #18181b;
   --color-accent-hover: #000000;
   --color-accent-text: #3f3f56;
+  /* Solid near-black (not translucent, unlike --color-border) — the
+     outlined-tab look asked for specifically, not a general hairline
+     bump everywhere. */
+  --color-border-strong: #18181b;
 }
 
 @layer utilities {
