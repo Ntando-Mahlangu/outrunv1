@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization } from "@/lib/org";
@@ -33,6 +33,7 @@ import { GreetingHeading } from "@/components/dashboard/greeting-heading";
 import { Magnetic } from "@/components/motion/magnetic";
 import { CountUp } from "@/components/motion/count-up";
 import { GenerativeLattice } from "@/components/motion/backgrounds";
+import { DASH_ICONS, type DashIconName } from "@/components/dashboard/dashboard-icons";
 import type { GrowthBlueprintData } from "@/lib/growth-blueprint/schema";
 
 function formatTrend(trend: number | null): string | null {
@@ -47,15 +48,19 @@ function greeting(date: Date) {
   return "Good Evening";
 }
 
-function quickActions(hasBlueprint: boolean) {
+function quickActions(hasBlueprint: boolean): { href: string; label: string; icon: DashIconName }[] {
   return [
-    { href: "/prospects", label: "Find Companies" },
-    { href: "/campaigns", label: "Launch Campaign" },
-    { href: "/seo", label: "Analyse Website" },
-    { href: "/growth-partner/reviews", label: "Run Weekly Review" },
-    { href: "/blueprint", label: hasBlueprint ? "Update Growth Blueprint" : "Generate Growth Blueprint" },
-    { href: "/tasks", label: "Growth Tasks" },
-    { href: "/goals", label: "Goals" },
+    { href: "/prospects", label: "Find Companies", icon: "search" },
+    { href: "/campaigns", label: "Launch Campaign", icon: "megaphone" },
+    { href: "/seo", label: "Analyse Website", icon: "compass" },
+    { href: "/growth-partner/reviews", label: "Run Weekly Review", icon: "clock" },
+    {
+      href: "/blueprint",
+      label: hasBlueprint ? "Update Growth Blueprint" : "Generate Growth Blueprint",
+      icon: "gauge",
+    },
+    { href: "/tasks", label: "Growth Tasks", icon: "checklist" },
+    { href: "/goals", label: "Goals", icon: "target" },
   ];
 }
 
@@ -73,133 +78,89 @@ function CardSkeleton({ title, lines = 3 }: { title: string; lines?: number }) {
   );
 }
 
-async function BusinessSnapshotCard({
+function GlanceTile({
+  href,
+  icon,
+  label,
+  value,
+  note,
+}: {
+  href: string;
+  icon: DashIconName;
+  label: string;
+  value: ReactNode;
+  note: ReactNode;
+}) {
+  const Icon = DASH_ICONS[icon];
+  return (
+    <Link
+      href={href}
+      className="group min-w-0 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4 transition-colors hover:border-[var(--color-accent)]/50"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
+          {label}
+        </p>
+        <span className="text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-text-primary)]">
+          <Icon />
+        </span>
+      </div>
+      <p className="mt-2 break-words text-xl leading-tight font-semibold text-[var(--color-text-primary)]">
+        {value}
+      </p>
+      <p className="mt-1 text-xs text-[var(--color-text-muted)]">{note}</p>
+    </Link>
+  );
+}
+
+async function GlanceTilesRow({
   organizationId,
-  planTier,
+  growthScore,
 }: {
   organizationId: string;
-  planTier: string;
+  growthScore: number | null;
 }) {
   const snapshot = await getBusinessSnapshot(organizationId);
 
   return (
-    <Card interactive>
-      <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
-        Business Snapshot
-      </h2>
-
-      {/* Hero row — the two dollar figures that actually matter get
-          their own bordered panel and a progress bar where there's a
-          real target to measure against, instead of sitting flush in
-          the same flat grid as every other count. */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
-          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            Revenue Goal
-          </p>
-          {snapshot.revenueGoal ? (
-            <>
-              <p className="mt-2 text-2xl font-light text-[var(--color-text-primary)]">
-                <CountUp value={snapshot.revenueGoal.currentValue} prefix="$" />
-                <span className="text-sm text-[var(--color-text-muted)]">
-                  {" "}
-                  / ${snapshot.revenueGoal.targetValue.toLocaleString()}
-                </span>
-              </p>
-              <div className="mt-2">
-                <ProgressBar
-                  value={
-                    snapshot.revenueGoal.targetValue > 0
-                      ? (snapshot.revenueGoal.currentValue / snapshot.revenueGoal.targetValue) * 100
-                      : 0
-                  }
-                />
-              </div>
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-              Not set —{" "}
-              <Link href="/goals" className="text-[var(--color-accent-text)] hover:underline">
-                add one on Goals
-              </Link>
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
-          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            Pipeline Value
-          </p>
-          {snapshot.pipelineValue ? (
-            <>
-              <p className="mt-2 text-2xl font-light text-[var(--color-text-primary)]">
-                <CountUp value={snapshot.pipelineValue.estimate} prefix="$" />
-              </p>
-              <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-                {snapshot.pipelineValue.qualifiedCount} qualified lead
-                {snapshot.pipelineValue.qualifiedCount === 1 ? "" : "s"} × $
-                {snapshot.pipelineValue.avgCustomerValue.toLocaleString()} avg deal size
-              </p>
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-              Not tracked yet — needs an average deal size and at least one Qualified contact
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Secondary metrics — consistent size, one glance to scan. */}
-      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--color-border)] pt-5 sm:grid-cols-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            Campaigns Running
-          </p>
-          <p className="text-2xl font-light text-[var(--color-text-primary)]">
-            <CountUp value={snapshot.campaignsRunning} />
-          </p>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            Reply Rate
-          </p>
-          {snapshot.replyRate != null ? (
-            <p className="text-2xl font-light text-[var(--color-text-primary)]">
-              <CountUp value={snapshot.replyRate} suffix="%" />
-            </p>
-          ) : (
-            <p className="text-sm text-[var(--color-text-muted)]">No outreach sent yet</p>
-          )}
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            Positive Replies
-          </p>
-          <p className="text-2xl font-light text-[var(--color-text-primary)]">
-            <CountUp value={snapshot.positiveReplies} />
-          </p>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-            Customers Won
-          </p>
-          <p className="text-2xl font-light text-[var(--color-text-primary)]">
-            <CountUp value={snapshot.customersWon} />
-          </p>
-        </div>
-      </div>
-
-      {/* Footer — context, not competing for attention with real
-          metrics. Meetings Booked has no real number behind it yet
-          (docs/outrun/04 — never invent a figure), so it reads as a
-          plain note here instead of an empty-looking stat tile. */}
-      <div className="mt-5 flex items-center justify-between border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-text-muted)]">
-        <span>
-          Plan: <span className="text-[var(--color-text-secondary)]">{planTier}</span>
-        </span>
-        <span>Meetings booked — not tracked yet</span>
-      </div>
-    </Card>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <GlanceTile
+        href="/goals"
+        icon="target"
+        label="Revenue Goal"
+        value={snapshot.revenueGoal ? <CountUp value={snapshot.revenueGoal.currentValue} prefix="$" /> : "Not set"}
+        note={
+          snapshot.revenueGoal
+            ? `of $${snapshot.revenueGoal.targetValue.toLocaleString()}`
+            : "Add one on Goals →"
+        }
+      />
+      <GlanceTile
+        href="/goals"
+        icon="dollar"
+        label="Pipeline Value"
+        value={snapshot.pipelineValue ? <CountUp value={snapshot.pipelineValue.estimate} prefix="$" /> : "$0.00"}
+        note={
+          snapshot.pipelineValue
+            ? `${snapshot.pipelineValue.qualifiedCount} qualified lead${snapshot.pipelineValue.qualifiedCount === 1 ? "" : "s"}`
+            : "Needs average deal size"
+        }
+      />
+      <GlanceTile
+        href="/campaigns"
+        icon="trendUp"
+        label="Campaigns Running"
+        value={`${snapshot.campaignsRunning} Active`}
+        note={snapshot.campaignsRunning > 0 ? "Running now" : "No outreach sent yet"}
+      />
+      <GlanceTile
+        href="/blueprint"
+        icon="gauge"
+        label="Growth Score"
+        value={growthScore != null ? <CountUp value={growthScore} /> : "—"}
+        note={growthScore != null ? "out of 100" : "Not calculated — generate blueprint to unlock"}
+      />
+    </div>
   );
 }
 
@@ -211,10 +172,13 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
       <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
         Goals &amp; Tasks
       </h2>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="space-y-5">
         <div>
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-[var(--color-text-primary)]">Goals</p>
+            <p className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-primary)]">
+              <DASH_ICONS.target />
+              Goals {goalsTasksSummary.goals.total > 0 && `(${goalsTasksSummary.goals.active} active)`}
+            </p>
             <Link href="/goals" className="text-xs text-[var(--color-accent-text)] hover:underline">
               View all →
             </Link>
@@ -223,56 +187,40 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
               No goals set yet — add one to track progress here.
             </p>
-          ) : (
-            <>
-              <div className="mt-2 mb-1.5 flex items-center justify-between text-sm">
-                <span className="text-[var(--color-text-secondary)]">
-                  {goalsTasksSummary.goals.active} active
-                  {goalsTasksSummary.goals.abandoned > 0 &&
-                    ` · ${goalsTasksSummary.goals.abandoned} abandoned`}
-                </span>
-                <span className="tabular-nums text-[var(--color-text-muted)]">
-                  {goalsTasksSummary.goals.completed} / {goalsTasksSummary.goals.total} completed
-                </span>
-              </div>
-              <ProgressBar value={goalsTasksSummary.goals.completionPercent} />
-
-              {goalsTasksSummary.goals.upcoming.length > 0 && (
-                <ul className="mt-4 space-y-3">
-                  {goalsTasksSummary.goals.upcoming.map((goal) => (
-                    <li key={goal.id}>
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate text-[var(--color-text-secondary)]">
-                          {goal.title}
-                        </span>
-                        {goal.targetDate && (
-                          <span
-                            className={cn(
-                              "shrink-0 tabular-nums",
-                              goal.isOverdue
-                                ? "text-[var(--color-error-text)]"
-                                : "text-[var(--color-text-muted)]",
-                            )}
-                          >
-                            {goal.isOverdue ? "Overdue" : `Due ${goal.targetDate.toLocaleDateString()}`}
-                          </span>
-                        )}
-                      </div>
-                      {goal.progressPercent != null && (
-                        <div className="mt-1">
-                          <ProgressBar value={goal.progressPercent} />
-                        </div>
+          ) : goalsTasksSummary.goals.upcoming.length > 0 ? (
+            <ul className="mt-2 space-y-2">
+              {goalsTasksSummary.goals.upcoming.map((goal) => (
+                <li
+                  key={goal.id}
+                  className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2 text-sm"
+                >
+                  <span className="truncate text-[var(--color-text-secondary)]">{goal.title}</span>
+                  {goal.targetDate && (
+                    <span
+                      className={cn(
+                        "shrink-0 text-xs tabular-nums",
+                        goal.isOverdue ? "text-[var(--color-error-text)]" : "text-[var(--color-text-muted)]",
                       )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
+                    >
+                      {goal.isOverdue ? "Overdue" : `Due ${goal.targetDate.toLocaleDateString()}`}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+              {goalsTasksSummary.goals.completed} / {goalsTasksSummary.goals.total} completed
+            </p>
           )}
         </div>
-        <div>
+
+        <div className="border-t border-[var(--color-border)] pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-[var(--color-text-primary)]">Growth Tasks</p>
+            <p className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-primary)]">
+              <DASH_ICONS.clock />
+              Growth Tasks {goalsTasksSummary.tasks.total > 0 && `(${goalsTasksSummary.tasks.pending} pending)`}
+            </p>
             <Link href="/tasks" className="text-xs text-[var(--color-accent-text)] hover:underline">
               View all →
             </Link>
@@ -281,37 +229,21 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
               No tasks yet — they&apos;re generated from your Growth Blueprint.
             </p>
+          ) : goalsTasksSummary.tasks.next ? (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2">
+              <span className="flex items-center gap-1.5 truncate text-sm text-[var(--color-text-secondary)]">
+                <DASH_ICONS.clock />
+                {goalsTasksSummary.tasks.next.title}
+              </span>
+              <ImpactBadge
+                level={goalsTasksSummary.tasks.next.impact}
+                label={`${goalsTasksSummary.tasks.next.impact} impact`}
+              />
+            </div>
           ) : (
-            <>
-              <div className="mt-2 mb-1.5 flex items-center justify-between text-sm">
-                <span className="text-[var(--color-text-secondary)]">
-                  {goalsTasksSummary.tasks.pending} pending
-                  {goalsTasksSummary.tasks.dismissed > 0 &&
-                    ` · ${goalsTasksSummary.tasks.dismissed} dismissed`}
-                </span>
-                <span className="tabular-nums text-[var(--color-text-muted)]">
-                  {goalsTasksSummary.tasks.completed} / {goalsTasksSummary.tasks.total} completed
-                </span>
-              </div>
-              <ProgressBar value={goalsTasksSummary.tasks.completionPercent} />
-
-              {goalsTasksSummary.tasks.next && (
-                <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                      Do next
-                    </p>
-                    <ImpactBadge
-                      level={goalsTasksSummary.tasks.next.impact}
-                      label={`${goalsTasksSummary.tasks.next.impact} impact`}
-                    />
-                  </div>
-                  <p className="mt-1 text-sm text-[var(--color-text-primary)]">
-                    {goalsTasksSummary.tasks.next.title}
-                  </p>
-                </div>
-              )}
-            </>
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+              {goalsTasksSummary.tasks.completed} / {goalsTasksSummary.tasks.total} completed
+            </p>
           )}
         </div>
       </div>
@@ -336,7 +268,10 @@ async function AIOpportunitiesCard({
   return (
     <Card interactive>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-medium text-[var(--color-text-primary)]">AI Opportunities</h2>
+        <h2 className="flex items-center gap-1.5 text-lg font-medium text-[var(--color-text-primary)]">
+          <DASH_ICONS.lightbulb />
+          AI Opportunities
+        </h2>
         <Link href="/opportunities" className="text-sm text-[var(--color-accent-text)] hover:underline">
           View all
         </Link>
@@ -345,11 +280,27 @@ async function AIOpportunitiesCard({
         <ul className="space-y-4">
           {topDetectedOpportunities.map((o) => (
             <li key={o.id} className="border-b border-[var(--color-border)] pb-4 last:border-0 last:pb-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
-                <ImpactBadge level={o.estimatedImpact as ImpactLevel} />
+              <div className="flex gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warning)]/15 text-[var(--color-warning)]">
+                  <DASH_ICONS.lightbulb />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <ImpactBadge level={o.estimatedImpact as ImpactLevel} />
+                      <Badge tone="accent">{o.confidence}% confidence</Badge>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
+                  <Link
+                    href="/opportunities"
+                    className="mt-1 inline-block text-xs text-[var(--color-accent-text)] hover:underline"
+                  >
+                    Review →
+                  </Link>
+                </div>
               </div>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
             </li>
           ))}
         </ul>
@@ -357,11 +308,18 @@ async function AIOpportunitiesCard({
         <ul className="space-y-4">
           {fallbackOpportunities.slice(0, 3).map((o) => (
             <li key={o.title} className="border-b border-[var(--color-border)] pb-4 last:border-0 last:pb-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
-                <ImpactBadge level={o.priority} label={`${o.priority} priority`} />
+              <div className="flex gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warning)]/15 text-[var(--color-warning)]">
+                  <DASH_ICONS.lightbulb />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
+                    <ImpactBadge level={o.priority} label={`${o.priority} priority`} />
+                  </div>
+                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.description}</p>
+                </div>
               </div>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.description}</p>
             </li>
           ))}
         </ul>
@@ -397,16 +355,19 @@ async function RecentActivityCard({ organizationId }: { organizationId: string }
       ) : (
         <ul className="space-y-3">
           {recentEvents.map((event) => (
-            <li key={event.id} className="flex items-start gap-3">
-              <Badge tone="accent" className="mt-0.5 shrink-0">
-                {eventLabel(event.type)}
-              </Badge>
-              <div>
-                <p className="text-sm text-[var(--color-text-secondary)]">{event.summary}</p>
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  {event.createdAt.toLocaleString()}
-                </p>
-              </div>
+            <li key={event.id} className="flex items-start justify-between gap-3">
+              <span className="flex items-start gap-2 text-sm">
+                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--color-text-muted)]" />
+                <span className="text-[var(--color-text-secondary)]">
+                  <span className="font-medium text-[var(--color-text-primary)]">
+                    {eventLabel(event.type)}
+                  </span>{" "}
+                  · {event.summary}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs whitespace-nowrap text-[var(--color-text-muted)]">
+                {event.createdAt.toLocaleDateString()}
+              </span>
             </li>
           ))}
         </ul>
@@ -487,16 +448,21 @@ export default async function DashboardPage() {
       <div className="relative flex gap-8">
       <RevealGroup className="min-w-0 flex-1 space-y-8" stagger={0.1}>
         <RevealItem>
-          <GreetingHeading greeting={greeting(today)} firstName={firstName} />
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            Here&apos;s what will help {organization.name} grow today · {today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-          </p>
-          {streaks.growthStreakDays > 0 && (
-            <p className="mt-2 text-sm text-[var(--color-accent-text)]">
-              {streaks.growthStreakDays} day{streaks.growthStreakDays === 1 ? "" : "s"} in a row
-              taking action in Outrun.
-            </p>
-          )}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <GreetingHeading greeting={greeting(today)} firstName={firstName} />
+              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                Here&apos;s what will help {organization.name} grow today ·{" "}
+                {today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+              </p>
+            </div>
+            {streaks.growthStreakDays > 0 && (
+              <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent-text)]">
+                <DASH_ICONS.flame />
+                {streaks.growthStreakDays} day{streaks.growthStreakDays === 1 ? "" : "s"} taking action
+              </span>
+            )}
+          </div>
         </RevealItem>
 
         {!blueprint && (
@@ -593,19 +559,64 @@ export default async function DashboardPage() {
             Quick Actions
           </h2>
           <div className="flex flex-wrap gap-3">
-            {quickActions(Boolean(blueprint)).map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={cn(buttonVariants({ variant: "secondary" }))}
-              >
-                {action.label}
-              </Link>
-            ))}
+            {quickActions(Boolean(blueprint)).map((action) => {
+              const Icon = DASH_ICONS[action.icon];
+              return (
+                <Link
+                  key={action.href}
+                  href={action.href}
+                  className={cn(buttonVariants({ variant: "secondary" }), "gap-2 font-medium")}
+                >
+                  <Icon />
+                  {action.label}
+                </Link>
+              );
+            })}
           </div>
         </Card>
         </RevealItem>
 
+        <RevealItem>
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Card key={i}>
+                    <Skeleton className="h-16" />
+                  </Card>
+                ))}
+              </div>
+            }
+          >
+            <GlanceTilesRow organizationId={organization.id} growthScore={blueprint?.growthScore ?? null} />
+          </Suspense>
+        </RevealItem>
+
+        <RevealItem className="grid gap-6 lg:grid-cols-2">
+          <Suspense fallback={<CardSkeleton title="Goals & Tasks" />}>
+            <GoalsTasksCard organizationId={organization.id} />
+          </Suspense>
+          <Suspense fallback={<CardSkeleton title="AI Opportunities" />}>
+            <AIOpportunitiesCard
+              organizationId={organization.id}
+              hasBlueprint={Boolean(blueprint)}
+              fallbackOpportunities={allOpportunities}
+            />
+          </Suspense>
+        </RevealItem>
+
+        <RevealItem>
+          <Suspense fallback={<CardSkeleton title="Recent Activity" />}>
+            <RecentActivityCard organizationId={organization.id} />
+          </Suspense>
+        </RevealItem>
+
+        {/* The sections above now mirror Mission Control's compact
+            reference layout exactly. Growth Score's full gauge + a
+            category-by-category Business Health breakdown, and the
+            Campaign Overview list, are real, already-shipped features
+            that reference doesn't happen to show — kept here, just
+            below the matched view, rather than deleted. */}
         <RevealItem className="grid gap-6 lg:grid-cols-[auto_1fr]">
           <Card interactive className="flex flex-col items-center justify-center">
             {blueprint ? (
@@ -673,36 +684,8 @@ export default async function DashboardPage() {
         </RevealItem>
 
         <RevealItem>
-          <Suspense fallback={<CardSkeleton title="Business Snapshot" lines={2} />}>
-            <BusinessSnapshotCard organizationId={organization.id} planTier={organization.planTier} />
-          </Suspense>
-        </RevealItem>
-
-        <RevealItem>
-          <Suspense fallback={<CardSkeleton title="Goals & Tasks" />}>
-            <GoalsTasksCard organizationId={organization.id} />
-          </Suspense>
-        </RevealItem>
-
-        <RevealItem>
-          <Suspense fallback={<CardSkeleton title="AI Opportunities" />}>
-            <AIOpportunitiesCard
-              organizationId={organization.id}
-              hasBlueprint={Boolean(blueprint)}
-              fallbackOpportunities={allOpportunities}
-            />
-          </Suspense>
-        </RevealItem>
-
-        <RevealItem>
           <Suspense fallback={<CardSkeleton title="Campaign Overview" />}>
             <CampaignOverviewCard organizationId={organization.id} />
-          </Suspense>
-        </RevealItem>
-
-        <RevealItem>
-          <Suspense fallback={<CardSkeleton title="Recent Activity" />}>
-            <RecentActivityCard organizationId={organization.id} />
           </Suspense>
         </RevealItem>
 
