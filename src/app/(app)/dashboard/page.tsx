@@ -51,7 +51,6 @@ function quickActions(
   return [
     { href: "/prospects", label: "Find Companies", icon: "search", tone: "blue" },
     { href: "/campaigns", label: "Launch Campaign", icon: "megaphone", tone: "warning" },
-    { href: "/seo", label: "Analyse Website", icon: "compass", tone: "violet" },
     { href: "/growth-partner/reviews", label: "Run Weekly Review", icon: "clock", tone: "success" },
     {
       href: "/blueprint",
