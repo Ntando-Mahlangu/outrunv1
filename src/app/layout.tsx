@@ -88,9 +88,10 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        {/* Sets data-theme on <html> before first paint if the visitor
-            previously chose dark — beforeInteractive blocks rendering
-            until this runs, so there's no flash of the light theme. */}
+        {/* Sets data-theme="light" on <html> before first paint unless the
+            visitor previously chose dark — beforeInteractive blocks
+            rendering until this runs, so there's no flash of the wrong
+            theme. */}
         <Script id="theme-init" strategy="beforeInteractive" nonce={nonce}>
           {THEME_INIT_SCRIPT}
         </Script>

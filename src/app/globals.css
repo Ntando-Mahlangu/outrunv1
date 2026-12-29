@@ -2,13 +2,15 @@
 
 /*
  * Outrun design tokens — docs/outrun/01-brand-design-product-principles.md
- * Dark system (default): near-black/near-white surfaces and a
- * monochrome-driven accent (buttons/CTAs are solid near-white on dark,
- * solid near-black on light) — a calm, flat, classy/sophisticated
- * "data-product" look. Color is used sparingly (status colors, small
- * feature-icon accents) rather than as a dominant brand hue. Light mode
- * is an opt-in variant (data-theme="light", below) carrying the same
- * restrained language onto a light surface, not a second unrelated look.
+ * Light system (default, data-theme="light" below): warm cream/off-white
+ * surfaces, crisp white cards, and a monochrome-driven accent (buttons/CTAs
+ * are solid near-black on light, solid near-white on dark) — a calm, flat,
+ * classy/sophisticated "data-product" look. Color is used sparingly (status
+ * colors, small feature-icon accents) rather than as a dominant brand hue.
+ * Dark mode (the block below data-theme="light") is an opt-in variant
+ * carrying the same restrained language onto a dark surface, not a second
+ * unrelated look. See src/lib/theme.ts (THEME_INIT_SCRIPT) for how the
+ * default is applied before first paint.
  */
 @theme {
   /* The text/icon colour that sits ON TOP of a solid --color-accent fill
@@ -109,16 +111,17 @@
 }
 
 /*
- * Light theme — opt-in via ThemeToggle (src/components/theme/theme-toggle.tsx),
- * which sets/removes data-theme="light" on <html> and persists the choice to
- * localStorage; ThemeInitScript (src/lib/theme.ts) applies it before first
- * paint so there's no flash of the wrong theme. Redefines the same custom
- * properties @theme above declares, at a narrower/higher-specificity
- * selector — since every surface in the app is styled through these
- * variables (not hardcoded colors), this one block is the entire light
- * theme; nothing else needs to know which theme is active. Same
- * monochrome-driven, restrained language as the dark default, inverted,
- * so switching themes still feels like the same product.
+ * Light theme — the default. ThemeInitScript (src/lib/theme.ts) sets
+ * data-theme="light" on <html> before first paint unless the visitor
+ * previously switched to dark via ThemeToggle
+ * (src/components/theme/theme-toggle.tsx), which persists the choice to
+ * localStorage. Redefines the same custom properties @theme above
+ * declares (the dark variant), at a narrower/higher-specificity selector —
+ * since every surface in the app is styled through these variables (not
+ * hardcoded colors), this one block is the entire light theme; nothing
+ * else needs to know which theme is active. Same monochrome-driven,
+ * restrained language as dark, inverted, so switching themes still feels
+ * like the same product.
  */
 [data-theme="light"] {
   color-scheme: light;

@@ -98,7 +98,7 @@ function GlanceTile({
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-[var(--color-text-muted)]">{label}</p>
-        <span className="text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-text-primary)]">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-[0.375rem] border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-text-primary)]">
           <Icon />
         </span>
       </div>
