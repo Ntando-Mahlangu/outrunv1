@@ -11,19 +11,13 @@ import { getRisksAndOpportunities } from "@/lib/growth-partner/risks";
 import { getOpenOpportunities } from "@/lib/opportunities/queries";
 import { getBusinessSnapshot } from "@/lib/dashboard/business-snapshot";
 import { getGoalsTasksSummary } from "@/lib/dashboard/goals-tasks-summary";
-import { getInFlightBlueprintJob, getRecentFailedBlueprintJob } from "@/lib/dashboard/blueprint-job-status";
-import { getCampaignOverview } from "@/lib/dashboard/campaign-overview";
 import { getGrowthStreaks } from "@/lib/dashboard/streaks";
-import { eventLabel } from "@/lib/memory/event-labels";
-import { prisma } from "@/lib/prisma";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImpactBadge, Badge } from "@/components/ui/badge";
 import { ScoreGauge } from "@/components/growth-blueprint/score-gauge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { EvidenceToggle } from "@/components/dashboard/evidence-toggle";
-import { CampaignOverviewWidget } from "@/components/dashboard/campaign-overview-widget";
-import { BlueprintPending } from "@/components/dashboard/blueprint-pending";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
@@ -348,54 +342,6 @@ async function AIOpportunitiesCard({
   );
 }
 
-async function CampaignOverviewCard({ organizationId }: { organizationId: string }) {
-  const campaignOverview = await getCampaignOverview(organizationId);
-  return <CampaignOverviewWidget overview={campaignOverview} />;
-}
-
-async function RecentActivityCard({ organizationId }: { organizationId: string }) {
-  const recentEvents = await prisma.event.findMany({
-    where: { organizationId },
-    orderBy: { createdAt: "desc" },
-    take: 6,
-  });
-
-  return (
-    <Card interactive flat>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-medium text-[var(--color-text-primary)]">Recent Activity</h2>
-        <Link href="/memory" className="text-sm text-[var(--color-accent-text)] hover:underline">
-          View all
-        </Link>
-      </div>
-      {recentEvents.length === 0 ? (
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Nothing has happened yet — actions you take across Outrun will show up here.
-        </p>
-      ) : (
-        <ul className="space-y-3">
-          {recentEvents.map((event) => (
-            <li key={event.id} className="flex items-start justify-between gap-3">
-              <span className="flex items-start gap-2 text-sm">
-                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--color-text-muted)]" />
-                <span className="text-[var(--color-text-secondary)]">
-                  <span className="font-medium text-[var(--color-text-primary)]">
-                    {eventLabel(event.type)}
-                  </span>{" "}
-                  · {event.summary}
-                </span>
-              </span>
-              <span className="shrink-0 text-xs whitespace-nowrap text-[var(--color-text-muted)]">
-                {event.createdAt.toLocaleDateString()}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
 export default async function DashboardPage() {
   const session = await getCurrentSession();
   if (!session) redirect("/sign-in");
@@ -407,19 +353,13 @@ export default async function DashboardPage() {
   // docs/outrun/04 "Mission Control" — only the sections that genuinely
   // depend on a Blueprint (Today's Priority, Growth Score, AI
   // Opportunities) wait on one existing; everything else here (Goals &
-  // Tasks, Business Snapshot, Recent Activity, Quick Actions) is tracked
-  // independently of the Blueprint and has no reason to be hidden behind
-  // it. A brand-new org used to see nothing but a full-page "generate
-  // your Blueprint" wall — now that prompt is just one card, in the slot
-  // Today's Priority would otherwise occupy, and the rest of the
-  // dashboard is real from the first login.
+  // Tasks, Business Snapshot, Quick Actions) is tracked independently of
+  // the Blueprint and has no reason to be hidden behind it. A brand-new
+  // org with no Blueprint yet gets its "generate one" prompt on the
+  // Growth Blueprint page itself (src/app/(app)/blueprint/page.tsx),
+  // reachable from the sidebar or the Quick Actions row below — not as a
+  // wall blocking the rest of the dashboard.
   const blueprint = await findLatestForOrg(organization.id);
-  const [inFlightJob, lastFailedJob] = blueprint
-    ? [null, null]
-    : await Promise.all([
-        getInFlightBlueprintJob(organization.id),
-        getRecentFailedBlueprintJob(organization.id),
-      ]);
 
   const mission = blueprint ? getTodaysMission(blueprint) : null;
   const allOpportunities = blueprint
@@ -462,16 +402,6 @@ export default async function DashboardPage() {
             )}
           </div>
         </RevealItem>
-
-        {!blueprint && (
-          <RevealItem>
-            <BlueprintPending
-              hasInFlightJob={Boolean(inFlightJob)}
-              lastFailedError={lastFailedJob?.errorMessage}
-              flat
-            />
-          </RevealItem>
-        )}
 
         {mission && (
           <RevealItem>
@@ -603,18 +533,14 @@ export default async function DashboardPage() {
           </Suspense>
         </RevealItem>
 
-        <RevealItem>
-          <Suspense fallback={<CardSkeleton title="Recent Activity" />}>
-            <RecentActivityCard organizationId={organization.id} />
-          </Suspense>
-        </RevealItem>
-
         {/* The sections above now mirror Mission Control's compact
-            reference layout exactly. Growth Score's full gauge + a
-            category-by-category Business Health breakdown, and the
-            Campaign Overview list, are real, already-shipped features
-            that reference doesn't happen to show — kept here, just
-            below the matched view, rather than deleted. */}
+            reference layout exactly. Growth Score's full gauge and a
+            category-by-category Business Health breakdown are real,
+            already-shipped features that reference doesn't happen to
+            show — kept here, just below the matched view, rather than
+            deleted. Recent Activity lives on AI Memory and Campaign
+            Overview lives on Campaigns — both reachable from the
+            sidebar — rather than duplicated here. */}
         <RevealItem className="grid gap-6 lg:grid-cols-[auto_1fr]">
           <Card interactive flat className="flex flex-col items-center justify-center">
             {blueprint ? (
@@ -679,12 +605,6 @@ export default async function DashboardPage() {
               </p>
             )}
           </Card>
-        </RevealItem>
-
-        <RevealItem>
-          <Suspense fallback={<CardSkeleton title="Campaign Overview" />}>
-            <CampaignOverviewCard organizationId={organization.id} />
-          </Suspense>
         </RevealItem>
       </RevealGroup>
     </div>
