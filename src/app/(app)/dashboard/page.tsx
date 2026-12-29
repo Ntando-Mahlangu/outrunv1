@@ -77,6 +77,37 @@ function CardSkeleton({ title, lines = 3 }: { title: string; lines?: number }) {
   );
 }
 
+function GoalProgressRing({ percent }: { percent: number }) {
+  const size = 16;
+  const stroke = 2.5;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * (1 - percent / 100);
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0 -rotate-90">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="var(--color-border)"
+        strokeWidth={stroke}
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="var(--color-accent-text)"
+        strokeWidth={stroke}
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function GlanceTile({
   href,
   icon,
@@ -186,16 +217,19 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
                     <DASH_ICONS.target />
                     <span className="truncate">{goal.title}</span>
                   </span>
-                  {goal.targetDate && (
-                    <span
-                      className={cn(
-                        "shrink-0 text-xs tabular-nums",
-                        goal.isOverdue ? "text-[var(--color-error-text)]" : "text-[var(--color-text-muted)]",
-                      )}
-                    >
-                      {goal.isOverdue ? "Overdue" : `Due ${goal.targetDate.toLocaleDateString()}`}
-                    </span>
-                  )}
+                  <span className="flex shrink-0 items-center gap-2">
+                    {goal.targetDate && (
+                      <span
+                        className={cn(
+                          "text-xs tabular-nums",
+                          goal.isOverdue ? "text-[var(--color-error-text)]" : "text-[var(--color-text-muted)]",
+                        )}
+                      >
+                        {goal.isOverdue ? "Overdue" : `Due ${goal.targetDate.toLocaleDateString()}`}
+                      </span>
+                    )}
+                    {goal.progressPercent != null && <GoalProgressRing percent={goal.progressPercent} />}
+                  </span>
                 </li>
               ))}
             </ul>
