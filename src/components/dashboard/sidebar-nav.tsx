@@ -97,6 +97,12 @@ const NAV_ITEMS = [
   { href: "/blueprint", label: "Growth Blueprint", icon: "blueprint" },
   { href: "/tasks", label: "Tasks", icon: "tasks" },
   { href: "/goals", label: "Goals", icon: "goals" },
+] as const;
+
+// A second, labelled group for the day-to-day lead-gen workspace tools —
+// kept visually distinct from the Mission Control items above, which are
+// about the business as a whole rather than one specific workflow.
+const WORKSPACE_NAV_ITEMS = [
   { href: "/prospects", label: "Prospects", icon: "prospects" },
   { href: "/campaigns", label: "Campaigns", icon: "campaigns" },
   { href: "/growth-partner", label: "Growth Partner", icon: "growth-partner" },
@@ -152,6 +158,15 @@ export function SidebarNav() {
     <nav className="space-y-6">
       <div className="space-y-1">
         {NAV_ITEMS.map((item) => (
+          <NavLink key={item.href} {...item} pathname={pathname} />
+        ))}
+      </div>
+
+      <div className="space-y-1">
+        <p className="px-3 text-xs font-medium tracking-wider text-[var(--color-text-muted)] uppercase">
+          Workspace
+        </p>
+        {WORKSPACE_NAV_ITEMS.map((item) => (
           <NavLink key={item.href} {...item} pathname={pathname} />
         ))}
       </div>

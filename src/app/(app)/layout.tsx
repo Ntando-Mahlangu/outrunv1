@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { GenerativeLattice } from "@/components/motion/backgrounds";
+import { AppShellBackground } from "@/components/dashboard/app-shell-background";
 import { getRecentChatHistory } from "@/lib/growth-partner/chat";
 
 export default async function DashboardLayout({
@@ -49,25 +49,15 @@ export default async function DashboardLayout({
 
   return (
     <div className="relative min-h-screen bg-[var(--color-bg-primary)] print:bg-white">
-      <div className="pointer-events-none fixed inset-0 z-0 opacity-40 print:hidden">
-        <GenerativeLattice />
-      </div>
       {/* "Liquid glass" pass — soft, fixed ambient colour behind the
           persistent app shell, so the translucent/blurred header, sidebar,
           and cards throughout the app have real colour to tint from
           rather than blurring a flat, nearly-black backdrop into more
           flat near-black. Plain radial gradients rather than
           LiquidMesh's blend-mode blobs, which read as barely-there
-          against a background this dark. */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 print:hidden"
-        style={{
-          background:
-            "radial-gradient(1100px circle at 12% -10%, color-mix(in srgb, var(--color-accent) 32%, transparent), transparent 60%)," +
-            "radial-gradient(900px circle at 100% 15%, color-mix(in srgb, var(--color-accent-2) 26%, transparent), transparent 55%)," +
-            "radial-gradient(1000px circle at 25% 105%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 60%)",
-        }}
-      />
+          against a background this dark. Skipped on /dashboard, which
+          wants a flat canvas instead — see AppShellBackground. */}
+      <AppShellBackground />
       {/* z-20, not z-10 like the content row below — a pre-existing stacking
           bug this glass pass surfaced: with equal z-index, DOM order alone
           decided paint order, so the page content (painted after the

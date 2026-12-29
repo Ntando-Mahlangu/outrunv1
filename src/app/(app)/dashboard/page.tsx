@@ -32,7 +32,6 @@ import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { GreetingHeading } from "@/components/dashboard/greeting-heading";
 import { Magnetic } from "@/components/motion/magnetic";
 import { CountUp } from "@/components/motion/count-up";
-import { GenerativeLattice } from "@/components/motion/backgrounds";
 import { DASH_ICONS, type DashIconName } from "@/components/dashboard/dashboard-icons";
 import type { GrowthBlueprintData } from "@/lib/growth-blueprint/schema";
 
@@ -66,7 +65,7 @@ function quickActions(hasBlueprint: boolean): { href: string; label: string; ico
 
 function CardSkeleton({ title, lines = 3 }: { title: string; lines?: number }) {
   return (
-    <Card>
+    <Card flat>
       <Skeleton className="h-4 w-40" />
       <div className="mt-4 space-y-3">
         {Array.from({ length: lines }, (_, i) => (
@@ -168,7 +167,7 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
   const goalsTasksSummary = await getGoalsTasksSummary(organizationId);
 
   return (
-    <Card interactive>
+    <Card interactive flat>
       <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
         Goals &amp; Tasks
       </h2>
@@ -251,6 +250,8 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
   );
 }
 
+const RISK_OPPORTUNITY_TYPES = new Set(["STALLED_CALLBACKS", "REPLY_RATE_DECLINE"]);
+
 async function AIOpportunitiesCard({
   organizationId,
   hasBlueprint,
@@ -266,7 +267,7 @@ async function AIOpportunitiesCard({
   if (topDetectedOpportunities.length === 0 && !hasBlueprint) return null;
 
   return (
-    <Card interactive>
+    <Card interactive flat>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="flex items-center gap-1.5 text-lg font-medium text-[var(--color-text-primary)]">
           <DASH_ICONS.lightbulb />
@@ -278,31 +279,38 @@ async function AIOpportunitiesCard({
       </div>
       {topDetectedOpportunities.length > 0 ? (
         <ul className="space-y-4">
-          {topDetectedOpportunities.map((o) => (
-            <li key={o.id} className="border-b border-[var(--color-border)] pb-4 last:border-0 last:pb-0">
-              <div className="flex gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warning)]/15 text-[var(--color-warning)]">
-                  <DASH_ICONS.lightbulb />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <ImpactBadge level={o.estimatedImpact as ImpactLevel} />
-                      <Badge tone="accent">{o.confidence}% confidence</Badge>
-                    </div>
-                  </div>
-                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
-                  <Link
-                    href="/opportunities"
-                    className="mt-1 inline-block text-xs text-[var(--color-accent-text)] hover:underline"
+          {topDetectedOpportunities.map((o) => {
+            const isRisk = RISK_OPPORTUNITY_TYPES.has(o.type);
+            return (
+              <li key={o.id} className="border-b border-[var(--color-border)] pb-4 last:border-0 last:pb-0">
+                <div className="flex gap-3">
+                  <span
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)]",
+                      isRisk
+                        ? "bg-[var(--color-warning)]/15 text-[var(--color-warning)]"
+                        : "bg-[var(--color-accent)]/15 text-[var(--color-accent-text)]",
+                    )}
                   >
-                    Review →
-                  </Link>
+                    {isRisk ? <DASH_ICONS.warning /> : <DASH_ICONS.lightbulb />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
+                      <ImpactBadge level={o.estimatedImpact as ImpactLevel} />
+                    </div>
+                    <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
+                    <Link
+                      href="/opportunities"
+                      className="mt-1 inline-block text-xs text-[var(--color-accent-text)] hover:underline"
+                    >
+                      Review →
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <ul className="space-y-4">
@@ -341,7 +349,7 @@ async function RecentActivityCard({ organizationId }: { organizationId: string }
   });
 
   return (
-    <Card interactive>
+    <Card interactive flat>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-medium text-[var(--color-text-primary)]">Recent Activity</h2>
         <Link href="/memory" className="text-sm text-[var(--color-accent-text)] hover:underline">
@@ -437,14 +445,8 @@ export default async function DashboardPage() {
     ? { category: lowestHealthCategory.category, tip: lowestHealthCategory.fastestImprovement }
     : null;
 
-  // docs/outrun/01 "signature background" — a single, subtle nod to the
-  // generative/computational design language on the one screen users see
-  // every day (WOW #3), not a decoration bolted onto every page. Same
-  // opacity-25 the component always ships at; never stacked with an extra
-  // opacity utility, which would compound and wash it out to nothing.
   return (
     <div className="relative">
-      <GenerativeLattice />
       <div className="relative flex gap-8">
       <RevealGroup className="min-w-0 flex-1 space-y-8" stagger={0.1}>
         <RevealItem>
@@ -470,13 +472,14 @@ export default async function DashboardPage() {
             <BlueprintPending
               hasInFlightJob={Boolean(inFlightJob)}
               lastFailedError={lastFailedJob?.errorMessage}
+              flat
             />
           </RevealItem>
         )}
 
         {mission && (
           <RevealItem>
-          <Card interactive className="border-[var(--color-accent)]/40">
+          <Card interactive flat className="border-[var(--color-accent)]/40">
             <p className="text-xs uppercase tracking-wide text-[var(--color-accent-text)]">
               Today&apos;s Priority
             </p>
@@ -554,10 +557,7 @@ export default async function DashboardPage() {
         )}
 
         <RevealItem>
-        <Card interactive>
-          <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
-            Quick Actions
-          </h2>
+          <h2 className="mb-3 text-sm font-medium text-[var(--color-text-secondary)]">Quick Actions</h2>
           <div className="flex flex-wrap gap-3">
             {quickActions(Boolean(blueprint)).map((action) => {
               const Icon = DASH_ICONS[action.icon];
@@ -565,7 +565,10 @@ export default async function DashboardPage() {
                 <Link
                   key={action.href}
                   href={action.href}
-                  className={cn(buttonVariants({ variant: "secondary" }), "gap-2 font-medium")}
+                  className={cn(
+                    buttonVariants({ variant: "secondary" }),
+                    "gap-2 rounded-full font-medium backdrop-blur-none",
+                  )}
                 >
                   <Icon />
                   {action.label}
@@ -573,7 +576,6 @@ export default async function DashboardPage() {
               );
             })}
           </div>
-        </Card>
         </RevealItem>
 
         <RevealItem>
@@ -581,7 +583,7 @@ export default async function DashboardPage() {
             fallback={
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {Array.from({ length: 4 }, (_, i) => (
-                  <Card key={i}>
+                  <Card key={i} flat>
                     <Skeleton className="h-16" />
                   </Card>
                 ))}
@@ -618,7 +620,7 @@ export default async function DashboardPage() {
             that reference doesn't happen to show — kept here, just
             below the matched view, rather than deleted. */}
         <RevealItem className="grid gap-6 lg:grid-cols-[auto_1fr]">
-          <Card interactive className="flex flex-col items-center justify-center">
+          <Card interactive flat className="flex flex-col items-center justify-center">
             {blueprint ? (
               <ScoreGauge score={blueprint.growthScore} label="Growth Score" />
             ) : (
@@ -636,7 +638,7 @@ export default async function DashboardPage() {
             )}
           </Card>
 
-          <Card interactive>
+          <Card interactive flat>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Business Health Score
             </h2>

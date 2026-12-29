@@ -24,9 +24,11 @@ const MAX_POLLS = 40; // ~3.3 minutes, matching the "1-3 minutes" copy below
 export function BlueprintPending({
   hasInFlightJob,
   lastFailedError,
+  flat,
 }: {
   hasInFlightJob: boolean;
   lastFailedError?: string | null;
+  flat?: boolean;
 }) {
   const router = useRouter();
   const [isStarting, setIsStarting] = useState(false);
@@ -78,7 +80,7 @@ export function BlueprintPending({
 
   if (isGenerating) {
     return (
-      <Card interactive className="animate-fade-in text-center">
+      <Card interactive flat={flat} className="animate-fade-in text-center">
         <div className="mx-auto mb-6 size-10 animate-pulse rounded-full bg-[var(--color-accent)]" />
         <p className="text-lg font-light text-[var(--color-text-primary)]">
           Building your Growth Blueprint…
@@ -92,7 +94,7 @@ export function BlueprintPending({
   }
 
   return (
-    <Card interactive className="animate-fade-in space-y-4 text-center">
+    <Card interactive flat={flat} className="animate-fade-in space-y-4 text-center">
       <p className="text-lg font-light text-[var(--color-text-primary)]">
         Your Growth Blueprint isn&apos;t ready yet.
       </p>
