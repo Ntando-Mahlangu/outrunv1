@@ -41,7 +41,7 @@ export function renderOgImage() {
         >
           <div style={{ fontSize: 72, fontWeight: 600, color: "#fafafa" }}>Outrun</div>
           <div style={{ fontSize: 30, fontWeight: 400, color: "#a1a1aa" }}>
-            Your AI Growth Partner.
+            Your Revenue Copilot.
           </div>
         </div>
       </div>

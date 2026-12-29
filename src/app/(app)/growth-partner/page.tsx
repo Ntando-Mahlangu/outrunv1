@@ -42,7 +42,7 @@ export default async function GrowthPartnerPage({
         <div>
           <SplitHeading
             as="h1"
-            text="Growth Partner"
+            text="Revenue Copilot"
             className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
           />
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">

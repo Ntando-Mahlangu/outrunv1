@@ -10,7 +10,7 @@ const OUTRUN_POINTS = [
   "Explains recommendations",
   "Learns over time",
   "Gives daily priorities",
-  "Acts like a Growth Partner",
+  "Acts like a Revenue Copilot",
 ];
 
 const OTHER_TOOLS = [

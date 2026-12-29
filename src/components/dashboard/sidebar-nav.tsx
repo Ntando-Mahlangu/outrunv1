@@ -106,7 +106,7 @@ const NAV_ITEMS = [
 const WORKSPACE_NAV_ITEMS = [
   { href: "/prospects", label: "Prospects", icon: "prospects", tone: "violet" },
   { href: "/campaigns", label: "Campaigns", icon: "campaigns", tone: "warning" },
-  { href: "/growth-partner", label: "Growth Partner", icon: "growth-partner", tone: "success" },
+  { href: "/growth-partner", label: "Revenue Copilot", icon: "growth-partner", tone: "success" },
   { href: "/memory", label: "AI Memory", icon: "memory", tone: "blue" },
   { href: "/settings/team", label: "Team", icon: "team", tone: "violet" },
 ] as const satisfies readonly { href: string; label: string; icon: string; tone: IconTone }[];

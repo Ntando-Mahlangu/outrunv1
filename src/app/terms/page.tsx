@@ -14,7 +14,7 @@ export default function TermsPage() {
           you a log to track calls you place manually from your own phone;
           analyzes your website for an AI-generated SEO health score and
           content suggestions; and surfaces daily recommendations through the
-          AI Growth Partner. Outrun does not send messages, place calls, or
+          Revenue Copilot. Outrun does not send messages, place calls, or
           take any outreach action on any third party on your behalf — every
           action a Growth Service (as defined below) suggests is carried out
           by you.
@@ -26,7 +26,7 @@ export default function TermsPage() {
           &ldquo;Growth Services&rdquo; means every go-to-market feature
           Outrun offers, including lead discovery and company research, the
           Execution Plan, campaign and outreach drafting, the cold-calling
-          log, the SEO Growth Engine, and the AI Growth Partner. This section
+          log, the SEO Growth Engine, and the Revenue Copilot. This section
           and &ldquo;Acceptable use,&rdquo; &ldquo;Not professional
           advice,&rdquo; and &ldquo;No guarantee of results&rdquo; below apply
           to all Growth Services equally — adding a new one in the future
@@ -119,7 +119,7 @@ export default function TermsPage() {
 
       <LegalSection title="Not professional advice">
         <p>
-          Execution Plans, AI Growth Partner recommendations, SEO
+          Execution Plans, Revenue Copilot recommendations, SEO
           suggestions, and every other output of a Growth Service are
           informational only — they&apos;re not legal, financial, tax,
           marketing-compliance, or other professional advice. Consult a

@@ -36,7 +36,7 @@ export function PricingSection() {
       <ConcentricRings />
       <div className="relative z-10 mx-auto max-w-6xl px-6">
         <SplitHeading
-          text="Choose Your Growth Partner."
+          text="Choose Your Revenue Copilot."
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
         <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" stagger={0.1}>

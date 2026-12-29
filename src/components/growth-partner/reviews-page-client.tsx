@@ -60,7 +60,7 @@ export function ReviewsPageClient({ initialReviews }: { initialReviews: Strategi
           </p>
         </div>
         <Link href="/growth-partner" className="mt-1 text-sm text-[var(--color-accent-text)] hover:underline">
-          ← Growth Partner
+          ← Revenue Copilot
         </Link>
       </div>
 

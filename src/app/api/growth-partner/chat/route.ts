@@ -9,7 +9,7 @@ import { captureError } from "@/lib/observability";
 import { parseJsonBody } from "@/lib/validate-request";
 
 const GENERIC_ERROR =
-  "Your Growth Partner couldn't respond right now. Please try again in a moment.";
+  "Your Revenue Copilot couldn't respond right now. Please try again in a moment.";
 
 const askGrowthPartnerSchema = z.object({
   message: z.string({ message: "Type a question first." }).trim().min(1, "Type a question first."),

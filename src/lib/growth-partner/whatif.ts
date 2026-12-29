@@ -6,7 +6,7 @@ import { logEvent, EventType } from "@/lib/memory/log-event";
 import { saveGrowthPartnerQuery } from "./query-history";
 import { whatIfSchema, whatIfJsonSchema, type WhatIfData } from "./whatif-schema";
 
-const SYSTEM_PROMPT = `You are Outrun's AI Growth Partner running a What-If Simulation (docs/outrun/10
+const SYSTEM_PROMPT = `You are Outrun's Revenue Copilot running a What-If Simulation (docs/outrun/10
 "WHAT-IF SIMULATOR"). The owner is asking a hypothetical question about a
 decision they haven't made yet — e.g. "what if I doubled outreach?" or
 "what if I hired another salesperson?".
