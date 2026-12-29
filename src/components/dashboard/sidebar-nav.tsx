@@ -11,10 +11,10 @@ function Icon({ children, ...props }: SVGProps<SVGSVGElement> & { children: Reac
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2.3"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-4 shrink-0"
+      className="size-[1.1rem] shrink-0"
       aria-hidden="true"
       {...props}
     >
@@ -132,9 +132,9 @@ function NavLink({
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-sm transition-colors duration-100",
+        "flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors duration-100",
         active
-          ? "bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)]"
+          ? "bg-[var(--color-bg-secondary)] font-semibold text-[var(--color-text-primary)]"
           : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)]/60 hover:text-[var(--color-text-primary)]",
       )}
     >
