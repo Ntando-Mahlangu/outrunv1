@@ -9,7 +9,7 @@ const FEATURES = [
     body: "Understand exactly how your business should grow — a scored, evidence-based strategy, not generic advice.",
   },
   {
-    title: "AI Business Research",
+    title: "Prospect Discovery",
     body: "Describe who you're looking for in plain English. Outrun finds matching businesses from public sources and ranks them by fit.",
   },
   {
