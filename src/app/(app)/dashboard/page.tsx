@@ -5,7 +5,7 @@ import { getCurrentSession } from "@/lib/session";
 import { getCurrentOrganization } from "@/lib/org";
 import { findLatestForOrg } from "@/lib/repositories/growth-blueprint-repository";
 import { getTodaysMission, getMissionActionHref } from "@/lib/dashboard/mission";
-import { getBusinessHealth, type HealthCategory } from "@/lib/growth-partner/health";
+import { getBusinessHealth } from "@/lib/growth-partner/health";
 import { getBiggestWinThisWeek } from "@/lib/growth-partner/weekly-win";
 import { getRisksAndOpportunities } from "@/lib/growth-partner/risks";
 import { getOpenOpportunities } from "@/lib/opportunities/queries";
@@ -14,18 +14,16 @@ import { getGoalsTasksSummary } from "@/lib/dashboard/goals-tasks-summary";
 import { getInFlightBlueprintJob, getRecentFailedBlueprintJob } from "@/lib/dashboard/blueprint-job-status";
 import { getCampaignOverview } from "@/lib/dashboard/campaign-overview";
 import { getGrowthStreaks } from "@/lib/dashboard/streaks";
-import { getUpcomingTasks, getRecentNotifications } from "@/lib/dashboard/right-sidebar-data";
 import { eventLabel } from "@/lib/memory/event-labels";
 import { prisma } from "@/lib/prisma";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ImpactBadge, Badge, type ImpactLevel } from "@/components/ui/badge";
+import { ImpactBadge, Badge } from "@/components/ui/badge";
 import { ScoreGauge } from "@/components/growth-blueprint/score-gauge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { EvidenceToggle } from "@/components/dashboard/evidence-toggle";
 import { CampaignOverviewWidget } from "@/components/dashboard/campaign-overview-widget";
 import { BlueprintPending } from "@/components/dashboard/blueprint-pending";
-import { RightSidebar } from "@/components/dashboard/right-sidebar";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
@@ -309,7 +307,7 @@ async function AIOpportunitiesCard({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
-                      <ImpactBadge level={o.estimatedImpact as ImpactLevel} />
+                      <Badge tone="medium">{o.estimatedImpact} impact</Badge>
                     </div>
                     <div className="mt-1 flex items-center justify-between gap-2">
                       <p className="truncate text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
@@ -430,39 +428,23 @@ export default async function DashboardPage() {
   const opportunities = allOpportunities.slice(0, 3);
 
   // Only what the top of the page (Today's Priority, Business Health,
-  // the greeting's streak line, the sidebar) needs to render is awaited
-  // here. Everything further down — Business Snapshot, Goals & Tasks, AI
+  // the greeting's streak line) needs to render is awaited here.
+  // Everything further down — Business Snapshot, Goals & Tasks, AI
   // Opportunities, Campaign Overview, Recent Activity — fetches inside
   // its own Suspense boundary below, so a slow secondary query no longer
   // blocks the entire page behind one big Promise.all.
-  const [health, biggestWin, risks, streaks, upcomingTasks, notifications] = await Promise.all([
+  const [health, biggestWin, risks, streaks] = await Promise.all([
     getBusinessHealth(organization.id),
     getBiggestWinThisWeek(organization.id),
     getRisksAndOpportunities(organization.id),
     getGrowthStreaks(organization.id),
-    getUpcomingTasks(organization.id, 5),
-    getRecentNotifications(organization.id, 5),
   ]);
   const firstName = session.user.name.split(" ")[0] ?? session.user.name;
   const today = new Date();
 
-  const topSignal = risks[0] ?? null;
-  const assistantTeaser = topSignal ? `${topSignal.title} — ${topSignal.reason}` : null;
-
-  const lowestHealthCategory: HealthCategory | null = health
-    ? health.categories.reduce<HealthCategory | null>(
-        (lowest, c) => (lowest === null || c.score < lowest.score ? c : lowest),
-        null,
-      )
-    : null;
-  const growthTip = lowestHealthCategory
-    ? { category: lowestHealthCategory.category, tip: lowestHealthCategory.fastestImprovement }
-    : null;
-
   return (
     <div className="relative">
-      <div className="relative flex gap-8">
-      <RevealGroup className="min-w-0 flex-1 space-y-8" stagger={0.1}>
+      <RevealGroup className="mx-auto max-w-4xl space-y-8" stagger={0.1}>
         <RevealItem>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -704,16 +686,7 @@ export default async function DashboardPage() {
             <CampaignOverviewCard organizationId={organization.id} />
           </Suspense>
         </RevealItem>
-
       </RevealGroup>
-
-      <RightSidebar
-        assistantTeaser={assistantTeaser}
-        growthTip={growthTip}
-        notifications={notifications}
-        upcomingTasks={upcomingTasks}
-      />
-      </div>
     </div>
   );
 }

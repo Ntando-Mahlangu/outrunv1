@@ -19,7 +19,7 @@ export function Card({
     <div
       className={cn(
         "rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-card)] p-5",
-        flat ? "shadow-sm" : "glass-sheen shadow-[var(--shadow-glass)] backdrop-blur-2xl",
+        !flat && "glass-sheen shadow-[var(--shadow-glass)] backdrop-blur-2xl",
         interactive &&
           "transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-accent)]/50 hover:shadow-[var(--shadow-glow)]",
         className,
