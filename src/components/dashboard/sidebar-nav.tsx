@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode, type SVGProps } from "react";
 import { cn } from "@/lib/cn";
+import { iconToneText, type IconTone } from "@/lib/icon-tone";
 
 function Icon({ children, ...props }: SVGProps<SVGSVGElement> & { children: ReactNode }) {
   return (
@@ -92,23 +93,23 @@ const ICONS: Record<string, () => ReactNode> = {
 // PLACEHOLDERS — reserve dashboard locations, do not build them now", we
 // only list routes that exist today; add entries here as each ships.
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-  { href: "/opportunities", label: "Opportunities", icon: "opportunities" },
-  { href: "/blueprint", label: "Growth Blueprint", icon: "blueprint" },
-  { href: "/tasks", label: "Tasks", icon: "tasks" },
-  { href: "/goals", label: "Goals", icon: "goals" },
-] as const;
+  { href: "/dashboard", label: "Dashboard", icon: "dashboard", tone: "blue" },
+  { href: "/opportunities", label: "Opportunities", icon: "opportunities", tone: "warning" },
+  { href: "/blueprint", label: "Growth Blueprint", icon: "blueprint", tone: "violet" },
+  { href: "/tasks", label: "Tasks", icon: "tasks", tone: "success" },
+  { href: "/goals", label: "Goals", icon: "goals", tone: "blue" },
+] as const satisfies readonly { href: string; label: string; icon: string; tone: IconTone }[];
 
 // A second, labelled group for the day-to-day lead-gen workspace tools —
 // kept visually distinct from the Mission Control items above, which are
 // about the business as a whole rather than one specific workflow.
 const WORKSPACE_NAV_ITEMS = [
-  { href: "/prospects", label: "Prospects", icon: "prospects" },
-  { href: "/campaigns", label: "Campaigns", icon: "campaigns" },
-  { href: "/growth-partner", label: "Growth Partner", icon: "growth-partner" },
-  { href: "/memory", label: "AI Memory", icon: "memory" },
-  { href: "/settings/team", label: "Team", icon: "team" },
-] as const;
+  { href: "/prospects", label: "Prospects", icon: "prospects", tone: "violet" },
+  { href: "/campaigns", label: "Campaigns", icon: "campaigns", tone: "warning" },
+  { href: "/growth-partner", label: "Growth Partner", icon: "growth-partner", tone: "success" },
+  { href: "/memory", label: "AI Memory", icon: "memory", tone: "blue" },
+  { href: "/settings/team", label: "Team", icon: "team", tone: "violet" },
+] as const satisfies readonly { href: string; label: string; icon: string; tone: IconTone }[];
 
 // Grouped separately under a "Settings" label rather than flattened in with
 // everything above — these are the configure-once, check-rarely pages.
@@ -126,12 +127,14 @@ function NavLink({
   label,
   pathname,
   icon,
+  tone,
   badge,
 }: {
   href: string;
   label: string;
   pathname: string;
   icon?: string;
+  tone?: IconTone;
   badge?: number;
 }) {
   const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -146,7 +149,7 @@ function NavLink({
           : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)]/60 hover:text-[var(--color-text-primary)]",
       )}
     >
-      {renderIcon?.()}
+      {renderIcon && <span className={tone && iconToneText(tone)}>{renderIcon()}</span>}
       {label}
       {Boolean(badge) && (
         <span className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-semibold text-[var(--color-accent-foreground)]">

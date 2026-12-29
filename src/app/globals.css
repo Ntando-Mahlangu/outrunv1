@@ -61,6 +61,12 @@
      background (FormError) needs more contrast against that dark tint.
      This lighter variant is for that text-on-tint case specifically. */
   --color-error-text: #f99bb0;
+  /* Purely decorative feature-icon accents (nav icons, KPI tile badges,
+     quick-action icons) — unlike success/warning/error these carry no
+     status meaning, just variety, so they're never used for anything a
+     user needs to read as "this is a problem/success". */
+  --color-icon-blue: #7cb8f5;
+  --color-icon-violet: #c3a6f7;
   --color-accent: #fafafa;
   --color-accent-hover: #ffffff;
   /* docs/outrun/15 "ACCESSIBILITY CHECKS" — --color-accent is near-white
@@ -149,6 +155,8 @@
   --color-warning: #d97706;
   --color-error: #dc2626;
   --color-error-text: #b91c1c;
+  --color-icon-blue: #2563eb;
+  --color-icon-violet: #7c3aed;
   --color-accent: #18181b;
   --color-accent-hover: #000000;
   --color-accent-text: #3f3f56;

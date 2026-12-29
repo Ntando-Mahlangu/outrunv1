@@ -30,6 +30,7 @@ import { GreetingHeading } from "@/components/dashboard/greeting-heading";
 import { Magnetic } from "@/components/motion/magnetic";
 import { CountUp } from "@/components/motion/count-up";
 import { DASH_ICONS, type DashIconName } from "@/components/dashboard/dashboard-icons";
+import { iconToneBg, iconToneText, type IconTone } from "@/lib/icon-tone";
 import type { GrowthBlueprintData } from "@/lib/growth-blueprint/schema";
 
 function formatTrend(trend: number | null): string | null {
@@ -44,19 +45,22 @@ function greeting(date: Date) {
   return "Good Evening";
 }
 
-function quickActions(hasBlueprint: boolean): { href: string; label: string; icon: DashIconName }[] {
+function quickActions(
+  hasBlueprint: boolean,
+): { href: string; label: string; icon: DashIconName; tone: IconTone }[] {
   return [
-    { href: "/prospects", label: "Find Companies", icon: "search" },
-    { href: "/campaigns", label: "Launch Campaign", icon: "megaphone" },
-    { href: "/seo", label: "Analyse Website", icon: "compass" },
-    { href: "/growth-partner/reviews", label: "Run Weekly Review", icon: "clock" },
+    { href: "/prospects", label: "Find Companies", icon: "search", tone: "blue" },
+    { href: "/campaigns", label: "Launch Campaign", icon: "megaphone", tone: "warning" },
+    { href: "/seo", label: "Analyse Website", icon: "compass", tone: "violet" },
+    { href: "/growth-partner/reviews", label: "Run Weekly Review", icon: "clock", tone: "success" },
     {
       href: "/blueprint",
       label: hasBlueprint ? "Update Growth Blueprint" : "Generate Growth Blueprint",
       icon: "gauge",
+      tone: "blue",
     },
-    { href: "/tasks", label: "Growth Tasks", icon: "checklist" },
-    { href: "/goals", label: "Goals", icon: "target" },
+    { href: "/tasks", label: "Growth Tasks", icon: "checklist", tone: "success" },
+    { href: "/goals", label: "Goals", icon: "target", tone: "violet" },
   ];
 }
 
@@ -124,12 +128,14 @@ function GoalProgressRing({ percent }: { percent: number }) {
 function GlanceTile({
   href,
   icon,
+  tone,
   label,
   value,
   note,
 }: {
   href: string;
   icon: DashIconName;
+  tone: IconTone;
   label: string;
   value: ReactNode;
   note: ReactNode;
@@ -142,7 +148,13 @@ function GlanceTile({
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-[var(--color-text-muted)]">{label}</p>
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-[0.375rem] border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-text-primary)]">
+        <span
+          className={cn(
+            "flex size-6 shrink-0 items-center justify-center rounded-[0.375rem]",
+            iconToneBg(tone),
+            iconToneText(tone),
+          )}
+        >
           <Icon />
         </span>
       </div>
@@ -168,6 +180,7 @@ async function GlanceTilesRow({
       <GlanceTile
         href="/goals"
         icon="target"
+        tone="violet"
         label="Revenue Goal"
         value={snapshot.revenueGoal ? <CountUp value={snapshot.revenueGoal.currentValue} prefix="$" /> : "Not set"}
         note={
@@ -179,6 +192,7 @@ async function GlanceTilesRow({
       <GlanceTile
         href="/goals"
         icon="dollar"
+        tone="success"
         label="Pipeline Value (est.)"
         value={snapshot.pipelineValue ? <CountUp value={snapshot.pipelineValue.estimate} prefix="$" /> : "$0.00"}
         note={
@@ -190,6 +204,7 @@ async function GlanceTilesRow({
       <GlanceTile
         href="/campaigns"
         icon="trendUp"
+        tone="blue"
         label="Campaigns Running"
         value={`${snapshot.campaignsRunning} Active`}
         note={snapshot.campaignsRunning > 0 ? "Running now" : "No outreach sent yet"}
@@ -197,6 +212,7 @@ async function GlanceTilesRow({
       <GlanceTile
         href="/blueprint"
         icon="gauge"
+        tone="warning"
         label="Growth Score"
         value={growthScore != null ? <CountUp value={growthScore} /> : "—"}
         note={growthScore != null ? "out of 100" : "Not calculated — generate blueprint to unlock"}
@@ -227,7 +243,9 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
               {goalsTasksSummary.goals.upcoming.map((goal) => (
                 <li key={goal.id} className="flex items-center justify-between gap-2 text-sm">
                   <span className="flex min-w-0 items-center gap-1.5 truncate text-[var(--color-text-secondary)]">
-                    <DASH_ICONS.target />
+                    <span className={iconToneText("violet")}>
+                      <DASH_ICONS.target />
+                    </span>
                     <span className="truncate">{goal.title}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
@@ -264,7 +282,9 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
           ) : goalsTasksSummary.tasks.next ? (
             <div className="mt-2 flex items-center justify-between gap-2 text-sm">
               <span className="flex min-w-0 items-center gap-1.5 truncate text-[var(--color-text-secondary)]">
-                <DASH_ICONS.clock />
+                <span className={iconToneText("success")}>
+                  <DASH_ICONS.clock />
+                </span>
                 <span className="truncate">{goalsTasksSummary.tasks.next.title}</span>
               </span>
               <ImpactBadge
@@ -312,9 +332,8 @@ async function AIOpportunitiesCard({
                   <span
                     className={cn(
                       "flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)]",
-                      isRisk
-                        ? "bg-[var(--color-warning)]/15 text-[var(--color-warning)]"
-                        : "bg-[var(--color-accent)]/15 text-[var(--color-accent-text)]",
+                      isRisk ? iconToneBg("warning") : iconToneBg("violet"),
+                      isRisk ? iconToneText("warning") : iconToneText("violet"),
                     )}
                   >
                     {isRisk ? <DASH_ICONS.warning /> : <DASH_ICONS.lightbulb />}
@@ -344,7 +363,13 @@ async function AIOpportunitiesCard({
           {fallbackOpportunities.slice(0, 3).map((o) => (
             <li key={o.title} className="border-b border-[var(--color-border)] pb-4 last:border-0 last:pb-0">
               <div className="flex gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warning)]/15 text-[var(--color-warning)]">
+                <span
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)]",
+                    iconToneBg("violet"),
+                    iconToneText("violet"),
+                  )}
+                >
                   <DASH_ICONS.lightbulb />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -582,7 +607,9 @@ export default async function DashboardPage() {
                     "gap-2 rounded-full font-medium backdrop-blur-none",
                   )}
                 >
-                  <Icon />
+                  <span className={cn("flex size-5 shrink-0 items-center justify-center", iconToneText(action.tone))}>
+                    <Icon />
+                  </span>
                   {action.label}
                 </Link>
               );
