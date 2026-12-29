@@ -97,9 +97,7 @@ function GlanceTile({
       className="group min-w-0 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4 transition-colors hover:border-[var(--color-accent)]/50"
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-          {label}
-        </p>
+        <p className="text-sm text-[var(--color-text-muted)]">{label}</p>
         <span className="text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-text-primary)]">
           <Icon />
         </span>
@@ -173,15 +171,9 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
       </h2>
       <div className="space-y-5">
         <div>
-          <div className="flex items-center justify-between">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-primary)]">
-              <DASH_ICONS.target />
-              Goals {goalsTasksSummary.goals.total > 0 && `(${goalsTasksSummary.goals.active} active)`}
-            </p>
-            <Link href="/goals" className="text-xs text-[var(--color-accent-text)] hover:underline">
-              View all →
-            </Link>
-          </div>
+          <p className="text-sm font-medium text-[var(--color-text-primary)]">
+            Goals {goalsTasksSummary.goals.total > 0 && `(${goalsTasksSummary.goals.active} active)`}
+          </p>
           {goalsTasksSummary.goals.total === 0 ? (
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
               No goals set yet — add one to track progress here.
@@ -189,11 +181,11 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
           ) : goalsTasksSummary.goals.upcoming.length > 0 ? (
             <ul className="mt-2 space-y-2">
               {goalsTasksSummary.goals.upcoming.map((goal) => (
-                <li
-                  key={goal.id}
-                  className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2 text-sm"
-                >
-                  <span className="truncate text-[var(--color-text-secondary)]">{goal.title}</span>
+                <li key={goal.id} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="flex min-w-0 items-center gap-1.5 truncate text-[var(--color-text-secondary)]">
+                    <DASH_ICONS.target />
+                    <span className="truncate">{goal.title}</span>
+                  </span>
                   {goal.targetDate && (
                     <span
                       className={cn(
@@ -215,24 +207,18 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
         </div>
 
         <div className="border-t border-[var(--color-border)] pt-4">
-          <div className="flex items-center justify-between">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-primary)]">
-              <DASH_ICONS.clock />
-              Growth Tasks {goalsTasksSummary.tasks.total > 0 && `(${goalsTasksSummary.tasks.pending} pending)`}
-            </p>
-            <Link href="/tasks" className="text-xs text-[var(--color-accent-text)] hover:underline">
-              View all →
-            </Link>
-          </div>
+          <p className="text-sm font-medium text-[var(--color-text-primary)]">
+            Growth Tasks {goalsTasksSummary.tasks.total > 0 && `(${goalsTasksSummary.tasks.pending} pending)`}
+          </p>
           {goalsTasksSummary.tasks.total === 0 ? (
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
               No tasks yet — they&apos;re generated from your Growth Blueprint.
             </p>
           ) : goalsTasksSummary.tasks.next ? (
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2">
-              <span className="flex items-center gap-1.5 truncate text-sm text-[var(--color-text-secondary)]">
+            <div className="mt-2 flex items-center justify-between gap-2 text-sm">
+              <span className="flex min-w-0 items-center gap-1.5 truncate text-[var(--color-text-secondary)]">
                 <DASH_ICONS.clock />
-                {goalsTasksSummary.tasks.next.title}
+                <span className="truncate">{goalsTasksSummary.tasks.next.title}</span>
               </span>
               <ImpactBadge
                 level={goalsTasksSummary.tasks.next.impact}
@@ -268,15 +254,7 @@ async function AIOpportunitiesCard({
 
   return (
     <Card interactive flat>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-1.5 text-lg font-medium text-[var(--color-text-primary)]">
-          <DASH_ICONS.lightbulb />
-          AI Opportunities
-        </h2>
-        <Link href="/opportunities" className="text-sm text-[var(--color-accent-text)] hover:underline">
-          View all
-        </Link>
-      </div>
+      <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">AI Opportunities</h2>
       {topDetectedOpportunities.length > 0 ? (
         <ul className="space-y-4">
           {topDetectedOpportunities.map((o) => {
@@ -299,13 +277,15 @@ async function AIOpportunitiesCard({
                       <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
                       <ImpactBadge level={o.estimatedImpact as ImpactLevel} />
                     </div>
-                    <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
-                    <Link
-                      href="/opportunities"
-                      className="mt-1 inline-block text-xs text-[var(--color-accent-text)] hover:underline"
-                    >
-                      Review →
-                    </Link>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <p className="truncate text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
+                      <Link
+                        href="/opportunities"
+                        className="shrink-0 text-xs text-[var(--color-accent-text)] hover:underline"
+                      >
+                        Review →
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </li>
@@ -566,7 +546,7 @@ export default async function DashboardPage() {
                   key={action.href}
                   href={action.href}
                   className={cn(
-                    buttonVariants({ variant: "secondary" }),
+                    buttonVariants({ variant: "secondary", size: "sm" }),
                     "gap-2 rounded-full font-medium backdrop-blur-none",
                   )}
                 >

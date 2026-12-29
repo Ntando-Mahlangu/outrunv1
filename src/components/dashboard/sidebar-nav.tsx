@@ -126,11 +126,13 @@ function NavLink({
   label,
   pathname,
   icon,
+  badge,
 }: {
   href: string;
   label: string;
   pathname: string;
   icon?: string;
+  badge?: number;
 }) {
   const active = pathname === href || pathname.startsWith(`${href}/`);
   const renderIcon = icon ? ICONS[icon] : undefined;
@@ -146,11 +148,16 @@ function NavLink({
     >
       {renderIcon?.()}
       {label}
+      {Boolean(badge) && (
+        <span className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-semibold text-[var(--color-accent-foreground)]">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }
 
-export function SidebarNav() {
+export function SidebarNav({ openOpportunityCount }: { openOpportunityCount?: number }) {
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -158,7 +165,12 @@ export function SidebarNav() {
     <nav className="space-y-6">
       <div className="space-y-1">
         {NAV_ITEMS.map((item) => (
-          <NavLink key={item.href} {...item} pathname={pathname} />
+          <NavLink
+            key={item.href}
+            {...item}
+            pathname={pathname}
+            badge={item.href === "/opportunities" ? openOpportunityCount : undefined}
+          />
         ))}
       </div>
 

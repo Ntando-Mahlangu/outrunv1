@@ -10,7 +10,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 // sm breakpoint there's no nav at all, so this is the only way to reach any
 // section of the app on a phone. Lives in the header as a hamburger button;
 // opens a slide-in drawer holding the same SidebarNav used on desktop.
-export function MobileNav() {
+export function MobileNav({ openOpportunityCount }: { openOpportunityCount?: number }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -106,7 +106,7 @@ export function MobileNav() {
                   </svg>
                 </button>
               </div>
-              <SidebarNav />
+              <SidebarNav openOpportunityCount={openOpportunityCount} />
               <div className="mt-auto border-t border-[var(--color-border)] pt-4">
                 <SignOutButton />
               </div>

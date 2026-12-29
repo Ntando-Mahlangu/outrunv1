@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
+import { GenerativeLattice } from "@/components/motion/backgrounds";
 
 // docs/outrun/04 "Mission Control" needs a Blueprint to render anything
 // meaningful, but an org can genuinely have none yet — onboarding kicks off
@@ -94,17 +95,20 @@ export function BlueprintPending({
   }
 
   return (
-    <Card interactive flat={flat} className="animate-fade-in space-y-4 text-center">
-      <p className="text-lg font-light text-[var(--color-text-primary)]">
-        Your Growth Blueprint isn&apos;t ready yet.
-      </p>
-      <p className="text-sm text-[var(--color-text-secondary)]">
-        Generate it to unlock your Dashboard, Growth Score, and AI Opportunities.
-      </p>
-      <FormError message={startError ?? lastFailedError ?? null} />
-      <Button onClick={start} disabled={isStarting}>
-        {isStarting ? "Starting…" : "Generate Growth Blueprint"}
-      </Button>
+    <Card interactive flat={flat} className="animate-fade-in relative space-y-4 overflow-hidden text-center">
+      <GenerativeLattice className="opacity-40" />
+      <div className="relative space-y-4">
+        <p className="text-lg font-light text-[var(--color-text-primary)]">
+          Your Growth Blueprint isn&apos;t ready yet.
+        </p>
+        <p className="text-sm text-[var(--color-text-secondary)]">
+          Generate it to unlock your Dashboard, Growth Score, and AI Opportunities.
+        </p>
+        <FormError message={startError ?? lastFailedError ?? null} />
+        <Button onClick={start} disabled={isStarting}>
+          {isStarting ? "Starting…" : "Generate Growth Blueprint →"}
+        </Button>
+      </div>
     </Card>
   );
 }

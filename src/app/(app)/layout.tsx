@@ -45,7 +45,12 @@ export default async function DashboardLayout({
     getUserMemberships(session.user.id),
   ]);
 
-  const chatHistory = organization ? await getRecentChatHistory(organization.id) : [];
+  const [chatHistory, openOpportunityCount] = await Promise.all([
+    organization ? getRecentChatHistory(organization.id) : Promise.resolve([]),
+    organization
+      ? prisma.opportunity.count({ where: { organizationId: organization.id, status: "DETECTED" } })
+      : Promise.resolve(0),
+  ]);
 
   return (
     <div className="relative min-h-screen bg-[var(--color-bg-primary)] print:bg-white">
@@ -67,7 +72,7 @@ export default async function DashboardLayout({
           dropdowns need to reliably win regardless of how far they extend. */}
       <header className="glass-sheen relative z-20 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-6 backdrop-blur-2xl print:hidden">
         <div className="flex items-center gap-3">
-          <MobileNav />
+          <MobileNav openOpportunityCount={openOpportunityCount} />
           <Logo />
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
@@ -102,7 +107,7 @@ export default async function DashboardLayout({
       <div className="relative z-10 mx-auto flex max-w-6xl gap-8 px-6 py-8 print:block print:max-w-none print:gap-0 print:p-0">
         <aside className="hidden w-56 shrink-0 self-start sm:block print:hidden">
           <div className="glass-sheen space-y-6 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-card)] p-4 shadow-[var(--shadow-glass)] backdrop-blur-2xl">
-            <SidebarNav />
+            <SidebarNav openOpportunityCount={openOpportunityCount} />
             <div className="border-t border-[var(--color-border)] pt-4">
               <SignOutButton />
             </div>
