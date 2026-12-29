@@ -115,7 +115,7 @@ async function buildPeriodSummary(organizationId: string, periodStart: Date, per
   return lines.join("\n");
 }
 
-const SYSTEM_PROMPT = `You are Outrun's Revenue Copilot generating a Strategic Review (docs/outrun/10
+const SYSTEM_PROMPT = `You are Outrun's Growth Copilot generating a Strategic Review (docs/outrun/10
 "STRATEGIC REVIEWS"). You are given a factual summary of what actually
 happened in this specific period, plus the business's overall context.
 

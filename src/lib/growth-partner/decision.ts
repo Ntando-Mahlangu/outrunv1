@@ -6,7 +6,7 @@ import { logEvent, EventType } from "@/lib/memory/log-event";
 import { saveGrowthPartnerQuery } from "./query-history";
 import { decisionSchema, decisionJsonSchema, type DecisionData } from "./decision-schema";
 
-const SYSTEM_PROMPT = `You are Outrun's Revenue Copilot running its Decision Engine (docs/outrun/10
+const SYSTEM_PROMPT = `You are Outrun's Growth Copilot running its Decision Engine (docs/outrun/10
 "DECISION ENGINE"). The owner is asking for a structured recommendation
 on a real business decision — e.g. "Should I increase my prices?" or
 "Should I hire someone?".

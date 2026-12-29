@@ -31,7 +31,7 @@ export default async function BillingPlansPage() {
           className="mt-2 text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Upgrade or compare Outrun&apos;s Revenue Copilot plans.
+          Upgrade or compare Outrun&apos;s Growth Copilot plans.
         </p>
       </div>
 

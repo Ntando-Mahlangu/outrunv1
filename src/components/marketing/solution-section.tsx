@@ -20,7 +20,7 @@ export function SolutionSection() {
       <SacredGeometry />
       <div className="relative z-10 mx-auto max-w-5xl px-6">
         <SplitHeading
-          text="Meet Your Revenue Copilot"
+          text="Meet Your Growth Copilot"
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
         <Reveal>

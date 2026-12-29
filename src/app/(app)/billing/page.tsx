@@ -46,7 +46,7 @@ export default async function BillingPage() {
           className="text-2xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Choose your Revenue Copilot.
+          Choose your Growth Copilot.
         </p>
       </div>
 

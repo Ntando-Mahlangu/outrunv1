@@ -33,7 +33,7 @@ const monoFont = JetBrains_Mono({
 });
 
 const SITE_URL = "https://outrunv1.online";
-const TITLE = "Outrun — Your Revenue Copilot";
+const TITLE = "Outrun — Your Growth Copilot";
 const DESCRIPTION =
   "Outrun understands your business, finds your best opportunities, builds your growth strategy and prepares campaigns before you even start working.";
 

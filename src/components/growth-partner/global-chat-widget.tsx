@@ -29,7 +29,7 @@ export function GlobalChatWidget({ initialMessages }: { initialMessages: Message
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        aria-label="Ask your Revenue Copilot"
+        aria-label="Ask your Growth Copilot"
         aria-expanded={isOpen}
         className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)] hover:text-[var(--color-text-primary)]"
       >

@@ -107,10 +107,10 @@ export function ChatPanel({
 
       <form onSubmit={handleSubmit} className="mt-4 flex gap-3">
         <Input
-          aria-label="Message to your Revenue Copilot"
+          aria-label="Message to your Growth Copilot"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask your Revenue Copilot…"
+          placeholder="Ask your Growth Copilot…"
           disabled={isSending}
         />
         <Button type="submit" disabled={isSending || !input.trim()}>
