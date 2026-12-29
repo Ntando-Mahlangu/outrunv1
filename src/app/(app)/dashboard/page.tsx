@@ -19,7 +19,6 @@ import { prisma } from "@/lib/prisma";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImpactBadge, Badge } from "@/components/ui/badge";
-import { ScoreGauge } from "@/components/growth-blueprint/score-gauge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { EvidenceToggle } from "@/components/dashboard/evidence-toggle";
 import { CampaignOverviewWidget } from "@/components/dashboard/campaign-overview-widget";
@@ -61,22 +60,18 @@ function quickActions(hasBlueprint: boolean): { href: string; label: string; ico
   ];
 }
 
-function GrowthScoreCard({ score }: { score: number | null }) {
+function GrowthScorePendingCard() {
   return (
     <Card interactive flat className="flex flex-col items-center justify-center">
-      {score != null ? (
-        <ScoreGauge score={score} label="Growth Score" />
-      ) : (
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex size-44 items-center justify-center rounded-full border-2 border-dashed border-[var(--color-border)]">
-            <span className="px-4 text-sm text-[var(--color-text-muted)]">Not yet calculated</span>
-          </div>
-          <p className="text-sm font-medium text-[var(--color-text-secondary)]">Growth Score</p>
-          <Link href="/blueprint" className="text-xs text-[var(--color-accent-text)] hover:underline">
-            Generate your Growth Blueprint →
-          </Link>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <div className="flex size-44 items-center justify-center rounded-full border-2 border-dashed border-[var(--color-border)]">
+          <span className="px-4 text-sm text-[var(--color-text-muted)]">Not yet calculated</span>
         </div>
-      )}
+        <p className="text-sm font-medium text-[var(--color-text-secondary)]">Growth Score</p>
+        <Link href="/blueprint" className="text-xs text-[var(--color-accent-text)] hover:underline">
+          Generate your Growth Blueprint →
+        </Link>
+      </div>
     </Card>
   );
 }
@@ -490,7 +485,7 @@ export default async function DashboardPage() {
               lastFailedError={lastFailedJob?.errorMessage}
               flat
             />
-            <GrowthScoreCard score={null} />
+            <GrowthScorePendingCard />
           </RevealItem>
         )}
 
@@ -631,16 +626,15 @@ export default async function DashboardPage() {
         </RevealItem>
 
         {/* The sections above now mirror Mission Control's compact
-            reference layout exactly. Growth Score's full gauge + a
-            category-by-category Business Health breakdown, and the
-            Campaign Overview list, are real, already-shipped features
-            that reference doesn't happen to show — kept here, just
-            below the matched view, rather than deleted. Pre-blueprint,
-            Growth Score already renders next to the Blueprint Pending
-            card above, so it isn't repeated here. */}
-        <RevealItem className={cn(blueprint && "grid gap-6 lg:grid-cols-[auto_1fr]")}>
-          {blueprint && <GrowthScoreCard score={blueprint.growthScore} />}
-
+            reference layout exactly. The category-by-category Business
+            Health breakdown and the Campaign Overview list are real,
+            already-shipped features that reference doesn't happen to
+            show — kept here, just below the matched view, rather than
+            deleted. Growth Score itself only ever shows once: as the
+            "Not yet calculated" placeholder next to Blueprint Pending
+            above pre-blueprint, or as the full gauge on the Growth
+            Blueprint page once one exists — not duplicated here too. */}
+        <RevealItem>
           <Card interactive flat>
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Business Health Score
