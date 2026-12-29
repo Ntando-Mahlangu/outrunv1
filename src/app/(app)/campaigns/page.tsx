@@ -11,8 +11,6 @@ import { getOpportunityFeed } from "@/lib/growth-partner/opportunity-feed";
 import { OpportunityFeedPanel } from "@/components/growth-partner/opportunity-feed-panel";
 import { CampaignActions } from "@/components/campaigns/campaign-actions";
 import { CampaignEmailingLauncher } from "@/components/campaigns/campaign-emailing-launcher";
-import { CampaignOverviewWidget } from "@/components/dashboard/campaign-overview-widget";
-import { getCampaignOverview } from "@/lib/dashboard/campaign-overview";
 import { SplitHeading } from "@/components/motion/split-heading";
 
 const STATUS_TONE = {
@@ -42,14 +40,13 @@ export default async function CampaignsPage({
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
 
-  const [campaigns, totalCount, opportunities, campaignOverview] = await Promise.all([
+  const [campaigns, totalCount, opportunities] = await Promise.all([
     campaignRepository.findManyByOrgPaginated(organization.id, {
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
     campaignRepository.countForOrg(organization.id),
     getOpportunityFeed(organization.id),
-    getCampaignOverview(organization.id),
   ]);
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
@@ -68,8 +65,6 @@ export default async function CampaignsPage({
       </div>
 
       <CampaignEmailingLauncher />
-
-      <CampaignOverviewWidget overview={campaignOverview} compact />
 
       {totalCount > 0 && (
         <div className="space-y-4">
