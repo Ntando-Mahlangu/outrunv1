@@ -70,17 +70,17 @@ export default async function DashboardLayout({
           (the notification/search/chat dropdowns) that overflowed past
           the header's own 64px height into the content area below. Those
           dropdowns need to reliably win regardless of how far they extend. */}
-      <header className="glass-sheen relative z-20 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-6 backdrop-blur-2xl print:hidden">
+      <header className="glass-sheen relative z-20 flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 backdrop-blur-2xl print:hidden sm:px-6">
         <div className="flex items-center gap-3">
           <MobileNav openOpportunityCount={openOpportunityCount} />
           <Logo />
         </div>
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-1.5 sm:gap-4">
           {organization && <GlobalSearch />}
           {organization && organization.planTier !== "UNLIMITED" && (
             <Link
               href="/billing/plans"
-              className={cn(buttonVariants({ size: "sm" }), "px-3 sm:px-4")}
+              className={cn(buttonVariants({ size: "sm" }), "hidden min-[380px]:inline-flex px-2.5 sm:px-4")}
             >
               Upgrade
             </Link>

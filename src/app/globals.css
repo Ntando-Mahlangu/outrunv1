@@ -228,6 +228,18 @@
     color-scheme: dark;
   }
 
+  /* Belt-and-suspenders against any single element (a long untruncated
+     name, a cramped mobile header) ever making the whole page wider than
+     the viewport — without this, that one overflow turns the entire page
+     sideways-scrollable, which on touch devices feels like the page
+     "slides" with every vertical swipe instead of just clipping the one
+     offending element. Doesn't resize or reflow anything, so nothing
+     gets visually squashed. */
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
   body {
     background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
