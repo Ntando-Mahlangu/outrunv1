@@ -19,7 +19,7 @@ export function PlanGrid({
   paddleClientTokenConfigured: boolean;
 }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {(Object.keys(PLANS) as (keyof typeof PLANS)[]).map((tier) => {
         const plan = PLANS[tier];
         const isCurrent = currentTier === tier;

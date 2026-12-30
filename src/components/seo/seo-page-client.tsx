@@ -251,7 +251,7 @@ export function SeoPageClient({
             <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
               Score Breakdown
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {analysis.categories.map((c) => (
                 <div key={c.category} className="flex items-start justify-between gap-4">
                   <div>
@@ -292,7 +292,7 @@ export function SeoPageClient({
                 </ul>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <p className="mb-1 text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
                     Location pages

@@ -34,7 +34,7 @@ export function HowItWorks() {
           text="From Sign Up to Your First Move in Five Minutes."
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
-        <RevealGroup className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" stagger={0.12}>
+        <RevealGroup className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4" stagger={0.12}>
           {STEPS.map((s) => (
             <RevealItem key={s.step}>
               <div className="mb-3 text-2xl font-light text-gradient-signature">{s.step}</div>

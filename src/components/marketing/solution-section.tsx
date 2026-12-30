@@ -29,7 +29,7 @@ export function SolutionSection() {
             you — not just software that reports what already happened.
           </p>
         </Reveal>
-        <RevealGroup className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
+        <RevealGroup className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
           {CAPABILITIES.map((capability) => (
             <RevealItem key={capability}>
               <Card interactive className="p-5 text-center">

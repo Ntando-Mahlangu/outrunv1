@@ -97,7 +97,7 @@ export function LeadListsPageClient({ initialLists }: { initialLists: LeadListSu
           their search result or prospect page.
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lists.map((list) => (
             <Card key={list.id} interactive className="animate-fade-in">
               <div className="flex items-start justify-between gap-3">

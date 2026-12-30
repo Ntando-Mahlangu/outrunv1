@@ -19,7 +19,7 @@ export function PainSection() {
           text="Growing a business shouldn't feel like guesswork."
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
-        <RevealGroup className="mt-12 grid gap-4 sm:grid-cols-2" stagger={0.1}>
+        <RevealGroup className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2" stagger={0.1}>
           {PAINS.map((pain) => (
             <RevealItem key={pain}>
               <Card interactive className="text-[var(--color-text-secondary)]">

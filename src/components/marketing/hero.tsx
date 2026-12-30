@@ -27,7 +27,7 @@ export function Hero() {
       />
       <LiquidMesh />
 
-      <div className="relative z-10 mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-24 sm:pt-32 lg:grid-cols-2 lg:items-center">
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-16 px-6 pb-24 pt-24 sm:pt-32 lg:grid-cols-2 lg:items-center">
         <RevealGroup className="text-center lg:text-left" stagger={0.12}>
           <SplitHeading
             as="h1"

@@ -30,7 +30,7 @@ export function PageLoadingSkeleton() {
 
       <Card>
         <Skeleton className="h-4 w-40" />
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Skeleton className="h-16" />
           <Skeleton className="h-16" />
         </div>

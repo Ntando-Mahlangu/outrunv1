@@ -39,7 +39,7 @@ export function FeaturesSection() {
           text="Everything Outrun Does For You"
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
-        <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2" stagger={0.08}>
+        <RevealGroup className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2" stagger={0.08}>
           {FEATURES.map((feature) => (
             <RevealItem key={feature.title}>
               <Card interactive className="h-full p-8">

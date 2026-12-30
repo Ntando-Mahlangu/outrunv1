@@ -39,7 +39,7 @@ export function PricingSection() {
           text="Choose Your Growth Copilot."
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
-        <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" stagger={0.1}>
+        <RevealGroup className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" stagger={0.1}>
           {TIER_ORDER.map((tier) => {
             const plan = PLANS[tier];
             const badge = MARKETING_BADGE[tier];

@@ -100,7 +100,7 @@ export function BlueprintView({
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Business Snapshot
         </h2>
-        <div className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <p>
             <span className="text-[var(--color-text-muted)]">Industry: </span>
             <span className="text-[var(--color-text-primary)]">{snapshot.industry}</span>
@@ -150,7 +150,7 @@ export function BlueprintView({
         </div>
       </Card>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card interactive className="animate-fade-in">
           <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
             Strengths
@@ -241,7 +241,7 @@ export function BlueprintView({
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Recommended Growth Strategy
         </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {growthStrategy.map((strategy) => (
             <div
               key={strategy.channel}
@@ -263,7 +263,7 @@ export function BlueprintView({
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Ideal Customer Profile
         </h2>
-        <div className="grid gap-4 text-sm sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <p>
             <span className="text-[var(--color-text-muted)]">Industry: </span>
             <span className="text-[var(--color-text-primary)]">{icp.industry}</span>
@@ -281,7 +281,7 @@ export function BlueprintView({
             <span className="text-[var(--color-text-primary)]">{icp.location}</span>
           </p>
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
               Pain points
@@ -334,7 +334,7 @@ export function BlueprintView({
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Growth Roadmap
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {HORIZONS.map((horizon) => (
             <div key={horizon}>
               <p className="mb-2 text-xs uppercase tracking-wide text-[var(--color-accent-text)]">
@@ -375,7 +375,7 @@ export function BlueprintView({
         <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
           Score Breakdown
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {scoreCategories.map((c) => (
             <div key={c.category} className="flex items-start justify-between gap-4">
               <div>
@@ -397,7 +397,7 @@ export function BlueprintView({
           <h2 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
             Website Analysis
           </h2>
-          <div className="grid gap-4 text-sm sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <p>
               <span className="font-medium text-[var(--color-text-primary)]">
                 Headline clarity:{" "}

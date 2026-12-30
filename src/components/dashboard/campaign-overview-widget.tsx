@@ -76,7 +76,7 @@ export function CampaignOverviewWidget({ overview }: { overview: CampaignOvervie
                 <div className="min-w-0">
                   <Link
                     href={`/campaigns/${c.id}`}
-                    className="truncate text-sm text-[var(--color-text-primary)] hover:underline"
+                    className="block truncate text-sm text-[var(--color-text-primary)] hover:underline"
                   >
                     {c.name}
                   </Link>

@@ -15,13 +15,13 @@ export default function DashboardLoading() {
         <Skeleton className="mt-4 h-9 w-40" />
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr]">
         <Card className="flex items-center justify-center">
           <Skeleton className="h-32 w-32 rounded-full" />
         </Card>
         <Card>
           <Skeleton className="h-4 w-48" />
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Skeleton className="h-16" />
             <Skeleton className="h-16" />
           </div>

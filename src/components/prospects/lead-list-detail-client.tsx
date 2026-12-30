@@ -213,7 +213,7 @@ export function LeadListDetailClient({
               No results match these filters.
             </p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCompanies.map((company) => (
                 <Card key={company.id} interactive className="animate-fade-in">
                   <div className="flex items-start gap-2">

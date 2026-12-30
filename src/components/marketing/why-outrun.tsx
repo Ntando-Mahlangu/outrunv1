@@ -30,7 +30,7 @@ export function WhyOutrun() {
           text="Why Outrun"
           className="text-center text-3xl font-light tracking-tight text-[var(--color-text-primary)]"
         />
-        <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2" stagger={0.15}>
+        <RevealGroup className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2" stagger={0.15}>
           <RevealItem>
             <Card interactive className="h-full border-[var(--color-accent)]/40">
               <h3 className="text-lg font-medium text-[var(--color-text-primary)]">Outrun</h3>

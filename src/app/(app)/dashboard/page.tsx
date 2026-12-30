@@ -245,7 +245,7 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
                     <span className={iconToneText("violet")}>
                       <DASH_ICONS.target />
                     </span>
-                    <span className="truncate">{goal.title}</span>
+                    <span className="min-w-0 truncate">{goal.title}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     {goal.targetDate && (
@@ -284,7 +284,7 @@ async function GoalsTasksCard({ organizationId }: { organizationId: string }) {
                 <span className={iconToneText("success")}>
                   <DASH_ICONS.clock />
                 </span>
-                <span className="truncate">{goalsTasksSummary.tasks.next.title}</span>
+                <span className="min-w-0 truncate">{goalsTasksSummary.tasks.next.title}</span>
               </span>
               <ImpactBadge
                 level={goalsTasksSummary.tasks.next.impact}
@@ -339,11 +339,11 @@ async function AIOpportunitiesCard({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
+                      <p className="min-w-0 break-words font-medium text-[var(--color-text-primary)]">{o.title}</p>
                       <Badge tone="medium">{o.estimatedImpact} impact</Badge>
                     </div>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <p className="truncate text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
+                      <p className="min-w-0 truncate text-sm text-[var(--color-text-secondary)]">{o.summary}</p>
                       <Link
                         href="/opportunities"
                         className="shrink-0 text-xs text-[var(--color-accent-text)] hover:underline"
@@ -373,10 +373,10 @@ async function AIOpportunitiesCard({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="font-medium text-[var(--color-text-primary)]">{o.title}</p>
+                    <p className="min-w-0 break-words font-medium text-[var(--color-text-primary)]">{o.title}</p>
                     <ImpactBadge level={o.priority} label={`${o.priority} priority`} />
                   </div>
-                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{o.description}</p>
+                  <p className="mt-1 break-words text-sm text-[var(--color-text-secondary)]">{o.description}</p>
                 </div>
               </div>
             </li>
@@ -503,7 +503,7 @@ export default async function DashboardPage() {
         </RevealItem>
 
         {!blueprint && (
-          <RevealItem className="grid gap-6 lg:grid-cols-[1fr_auto]">
+          <RevealItem className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_auto]">
             <BlueprintPending
               hasInFlightJob={Boolean(inFlightJob)}
               lastFailedError={lastFailedJob?.errorMessage}
@@ -632,7 +632,7 @@ export default async function DashboardPage() {
           </Suspense>
         </RevealItem>
 
-        <RevealItem className="grid gap-6 lg:grid-cols-2">
+        <RevealItem className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Suspense fallback={<CardSkeleton title="Goals & Tasks" />}>
             <GoalsTasksCard organizationId={organization.id} />
           </Suspense>
@@ -666,7 +666,7 @@ export default async function DashboardPage() {
               Business Health Score
             </h2>
             {health ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {health.categories.map((c) => {
                   const trendLabel = formatTrend(c.trend);
                   return (
