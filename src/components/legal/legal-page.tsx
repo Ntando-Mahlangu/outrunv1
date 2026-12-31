@@ -22,12 +22,7 @@ export function LegalPage({
           Outrun
         </Link>
 
-        <div className="mt-8 mb-8 rounded-[var(--radius-md)] border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-4 py-3 text-sm text-[var(--color-warning)]">
-          Draft — this page has not been reviewed by a lawyer. Do not rely on
-          it as your final policy before launch.
-        </div>
-
-        <h1 className="text-3xl font-light tracking-tight text-[var(--color-text-primary)]">
+        <h1 className="mt-8 text-3xl font-light tracking-tight text-[var(--color-text-primary)]">
           {title}
         </h1>
         <p className="mt-2 text-sm text-[var(--color-text-muted)]">Last updated: {updated}</p>
