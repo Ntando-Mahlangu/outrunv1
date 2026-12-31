@@ -78,7 +78,7 @@ export function parseWebsiteSignals(url: string, html: string): WebsiteSignals {
  * the security-sensitive dispatcher wiring. */
 export async function fetchHtml(url: string): Promise<string> {
   const response = await fetch(url, {
-    headers: { "User-Agent": "OutrunBot/1.0 (+https://outrun.app)" },
+    headers: { "User-Agent": "OutrunBot/1.0 (+https://outrunv1.online)" },
     signal: AbortSignal.timeout(10_000),
     redirect: "follow",
     // @ts-expect-error -- `dispatcher` is undici-specific and not in the

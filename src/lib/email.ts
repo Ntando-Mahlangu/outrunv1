@@ -1,6 +1,6 @@
 import { withRetry, HttpError } from "@/lib/resilience/retry";
 
-const FROM = process.env.EMAIL_FROM ?? "Outrun <noreply@outrun.app>";
+const FROM = process.env.EMAIL_FROM ?? "Outrun <noreply@outrunv1.online>";
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
 type SendEmailInput = {
